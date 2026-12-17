@@ -35,6 +35,12 @@ alter table public.camis_admins enable row level security;
 alter table public.camis_pets enable row level security;
 alter table public.camis_pet_reservations enable row level security;
 
+-- Permissões explícitas para as operações usadas pelo painel.
+grant select, insert, update, delete on public.camis_pets to authenticated;
+grant select, insert, update, delete on public.camis_pet_reservations to authenticated;
+revoke all on public.camis_admins from anon, authenticated;
+
+
 create or replace function public.is_camis_admin()
 returns boolean
 language sql
@@ -207,3 +213,10 @@ on storage.objects for delete to authenticated
 using (bucket_id = 'camis-pet-images' and public.is_camis_admin());
 
 notify pgrst, 'reload schema';
+
+
+-- PRIMEIRO ACESSO ADMINISTRATIVO
+-- Depois que a Camis criar a conta pelo Supabase Auth, copie o UUID dela
+-- em Authentication > Users e execute no SQL Editor:
+-- insert into public.camis_admins(user_id) values ('UUID-DA-CAMIS');
+-- Não crie uma política pública de auto-cadastro de administradores.
