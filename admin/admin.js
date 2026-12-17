@@ -2,6 +2,7 @@
 const SUPABASE_URL="https://vcmpxujybffopcomgyca.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_ARyNaEdP81vu9nAEFVhX0A_lYHpKeK9";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+window.camisSupabase = db;
 const root=document.querySelector(".admin-page");
 const money=n=>Number(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
