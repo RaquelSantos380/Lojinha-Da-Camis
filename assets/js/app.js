@@ -34,21 +34,32 @@ function closeCart(){document.body.classList.remove("drawer-open");$("cart-drawe
 $("open-cart").addEventListener("click",openCart);$("close-cart").addEventListener("click",closeCart);$("drawer-backdrop").addEventListener("click",closeCart);
 $("search").addEventListener("input",e=>{state.search=e.target.value.trim().toLocaleLowerCase("pt-BR");renderCatalog()});
 $("filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;state.filter=b.dataset.filter;$("filters").querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderCatalog()});
-$("checkout").addEventListener("click",async()=>{
- if(!state.cart.length)return;
- const button=$("checkout");button.disabled=true;button.textContent="Reservando seus pets...";
- const waWindow=window.open("about:blank","_blank");
+const orderDialog=$("order-dialog");
+$("checkout").addEventListener("click",()=>{if(state.cart.length)orderDialog.showModal()});
+$("cancel-order").addEventListener("click",()=>orderDialog.close());
+$("order-form").addEventListener("submit",async e=>{
+ e.preventDefault();if(!state.cart.length)return;
+ const button=$("confirm-order");button.disabled=true;button.textContent="Criando pedido...";
+ const waWindow=window.open("about:blank","_blank");let tokens=[];
  try{
-  const {data,error}=await db.rpc("camis_reserve_pets",{p_pet_ids:state.cart.map(p=>p.id)});
-  if(error)throw error;
-  const reservations=data?.reservations||[];state.reservationTokens=reservations.map(r=>r.reservation_token);
-  if(!reservations.length)throw new Error("Não foi possível confirmar a reserva.");
-  const lines=state.cart.map(p=>"• "+p.name+" — "+money(p.price)).join("\n");
+  const {data:reservation,error:reserveError}=await db.rpc("camis_reserve_pets",{p_pet_ids:state.cart.map(p=>p.id)});
+  if(reserveError)throw reserveError;
+  tokens=(reservation?.reservations||[]).map(r=>r.reservation_token);
+  if(!tokens.length)throw new Error("Não foi possível reservar os pets. Atualize a loja.");
+  const customerName=$("customer-name").value.trim(),robloxName=$("customer-roblox").value.trim();
+  const {data:order,error:orderError}=await db.rpc("camis_create_order",{p_reservation_tokens:tokens,p_customer_name:customerName,p_roblox_username:robloxName});
+  if(orderError)throw orderError;
+  const lines=state.cart.map(p=>"• "+p.name+" ("+p.variation+") — "+money(p.price)).join("\n");
   const total=money(state.cart.reduce((s,p)=>s+Number(p.price||0),0));
-  const msg="Olá, Camis! Quero finalizar estes pets:\n"+lines+"\nTotal: "+total+"\n\nMeus pets foram reservados por 10 minutos. Vou confirmar com você agora!";
-  if(waWindow){waWindow.location.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg)}else{toast("A reserva foi feita, mas o navegador bloqueou a janela. Abra o WhatsApp da Camis manualmente: "+WHATSAPP_NUMBER)}
-  state.cart=[];renderCart();closeCart();toast("Pets reservados por 10 minutos! ♡");setTimeout(loadCatalog,1200);
- }catch(err){if(waWindow)waWindow.close();console.error(err);toast(err.message||"Não foi possível reservar. Atualize a loja.");}
- finally{button.disabled=!state.cart.length;button.textContent="Finalizar no WhatsApp ↗"}
+  const msg="Olá, Camis! Fiz o pedido #"+order.order_code+" pela sua lojinha.\n\n"+lines+"\nTotal: "+total+"\nNome: "+customerName+"\nNick Roblox: "+robloxName;
+  if(waWindow)waWindow.location.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg);
+  else toast("Pedido #"+order.order_code+" criado! Abra o WhatsApp da Camis: "+WHATSAPP_NUMBER);
+  state.cart=[];renderCart();orderDialog.close();$("order-form").reset();toast("Pedido #"+order.order_code+" registrado! ♡");setTimeout(loadCatalog,1000);
+ }catch(err){
+  if(waWindow)waWindow.close();
+  if(tokens.length)await db.rpc("camis_release_reservations",{p_tokens:tokens});
+  console.error(err);toast(err.message||"Não foi possível registrar o pedido.");
+ }finally{button.disabled=false;button.textContent="Confirmar pedido e abrir WhatsApp ↗"}
 });
+
 loadCatalog();renderCart();
