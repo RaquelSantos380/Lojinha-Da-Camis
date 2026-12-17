@@ -47,8 +47,8 @@ const customerLogin=$("customer-login");
 const myOrdersDialog=$("my-orders-dialog");
 const OWNER_EMAIL="camisvendasadoptme@gmail.com";
 async function startGoogleLogin(){const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname,queryParams:{prompt:"select_account"}}});if(error)toast("Não foi possível abrir o Google: "+error.message)}
-async function updateCustomerButton(){const {data:{user}}=await db.auth.getUser();const button=$("customer-account");button.textContent=!user?"Entrar / Meus pedidos":user.email?.toLowerCase()===OWNER_EMAIL?"Painel da Camis ↗":"Meus pedidos ♡";button.dataset.role="customer";button.hidden=false;}
-$("customer-account").addEventListener("click",async()=>{const {data:{user}}=await db.auth.getUser();if(!user){await startGoogleLogin();return}if(user.email?.toLowerCase()===OWNER_EMAIL){window.location.href=new URL("admin/",window.location.href).href;return}await loadCustomerOrders();myOrdersDialog.showModal()});
+async function updateCustomerButton(){const {data:{user}}=await db.auth.getUser();const button=$("customer-account");button.textContent=!user?"Entrar / Meus pedidos":"Meus pedidos ♡";button.dataset.role="customer";button.hidden=false;}
+$("customer-account").addEventListener("click",async()=>{const {data:{user}}=await db.auth.getUser();if(!user){await startGoogleLogin();return}await loadCustomerOrders();myOrdersDialog.showModal()});
 $("customer-sign-out").addEventListener("click",async()=>{const {error}=await db.auth.signOut({scope:"local"});if(error){toast("Não foi possível sair: "+error.message);return}myOrdersDialog.close();$("customer-orders-list").innerHTML="";$("customer-pet-requests-list").innerHTML="";toast("Você saiu da sua conta.");await updateCustomerButton()});
 $("switch-google-account").addEventListener("click",async()=>{const {error}=await db.auth.signOut({scope:"local"});if(error){toast("Não foi possível trocar de conta: "+error.message);return}myOrdersDialog.close();await startGoogleLogin()});
 $("close-my-orders").addEventListener("click",()=>myOrdersDialog.close());
