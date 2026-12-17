@@ -4,7 +4,7 @@
  const $=id=>document.getElementById(id);
  const money=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
  const labels={pending:"Aguardando avaliação",countered:"Contraproposta enviada · aguardando cliente",accepted:"Proposta aceita pela Camis",declined:"Proposta recusada",counter_accepted:"Cliente aceitou a contraproposta",counter_rejected:"Cliente recusou a contraproposta",completed:"Encomenda concluída",cancelled:"Encomenda cancelada"};
- let initialized=false,adminUser=null;
+ let initialized=false,adminUser=null,loading=false;
  const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
  function init(){
   const panel=$("pet-requests-admin"),orders=$("pedidos");
@@ -25,7 +25,8 @@
   const target=includedOnly?$("included-request-list"):$("request-admin-list");
   const status=includedOnly?$("included-request-status"):$("request-admin-status");
   if(!target||!status)return;
-  status.textContent="Carregando encomendas...";target.replaceChildren();
+  if(loading&&!includedOnly)return;
+  loading=true;status.textContent="Carregando encomendas...";target.replaceChildren();
   try {
   const {data:{user},error:userError}=await db.auth.getUser();if(userError)throw userError;adminUser=user;
   const q=db.from("camis_pet_requests").select("*").order("created_at",{ascending:false});
@@ -86,7 +87,7 @@
   } catch(err) {
    console.error("Erro ao carregar encomendas da Camis:",err);
    status.textContent="Erro ao carregar encomendas: "+(err?.message||String(err))+". Toque em Atualizar para tentar novamente.";
-  }
+  } finally { loading=false; }
  }
  async function update(req,values,button){
   if(button)button.disabled=true;
