@@ -37,6 +37,7 @@ $("filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter
 $("checkout").addEventListener("click",async()=>{
  if(!state.cart.length)return;
  const button=$("checkout");button.disabled=true;button.textContent="Reservando seus pets...";
+ const waWindow=window.open("about:blank","_blank");
  try{
   const {data,error}=await db.rpc("camis_reserve_pets",{p_pet_ids:state.cart.map(p=>p.id)});
   if(error)throw error;
@@ -45,9 +46,9 @@ $("checkout").addEventListener("click",async()=>{
   const lines=state.cart.map(p=>"• "+p.name+" — "+money(p.price)).join("\n");
   const total=money(state.cart.reduce((s,p)=>s+Number(p.price||0),0));
   const msg="Olá, Camis! Quero finalizar estes pets:\n"+lines+"\nTotal: "+total+"\n\nMeus pets foram reservados por 10 minutos. Vou confirmar com você agora!";
-  window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank","noopener");
+  if(waWindow){waWindow.location.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg)}else{toast("A reserva foi feita, mas o navegador bloqueou a janela. Abra o WhatsApp da Camis manualmente: "+WHATSAPP_NUMBER)}
   state.cart=[];renderCart();closeCart();toast("Pets reservados por 10 minutos! ♡");setTimeout(loadCatalog,1200);
- }catch(err){console.error(err);toast(err.message||"Não foi possível reservar. Atualize a loja.");}
+ }catch(err){if(waWindow)waWindow.close();console.error(err);toast(err.message||"Não foi possível reservar. Atualize a loja.");}
  finally{button.disabled=!state.cart.length;button.textContent="Finalizar no WhatsApp ↗"}
 });
 loadCatalog();renderCart();
