@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a91622">
+  <meta name="description" content="Lojinha da Camis — pets do Adopt Me.">
+  <title>Lojinha da Camis ♡</title>
+  <link rel="icon" type="image/png" href="assets/favicon-camis.png">
+  <link rel="stylesheet" href="assets/css/style.css?v=1">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Lojinha da Camis">♡ <span>Lojinha da Camis</span></a>
+    <button class="cart-open" id="open-cart" type="button" aria-label="Abrir carrinho">
+      <span>Meu carrinho</span><span class="cart-count" id="cart-count">0</span>
+    </button>
+  </header>
+
+  <main class="page">
+    <section class="hero" aria-label="Lojinha da Camis">
+      <div class="hero-snow" aria-hidden="true">✦　❄　✧　❄　✦</div>
+      <div class="hero-copy">
+        <span class="eyebrow">♡ PETS DO ADOPT ME ♡</span>
+        <h1>Inventário da<br><em>Camis</em></h1>
+        <p>Encontre seu próximo pet favorito!</p>
+        <a href="#catalogo" class="hero-button">Ver os pets <span>♡</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="hero-star star-one">✦</span>
+        <span class="hero-star star-two">❄</span>
+        <span class="hero-pet">🦌</span>
+        <span class="hero-gift">🎁</span>
+        <span class="hero-star star-three">✧</span>
+      </div>
+      <div class="hero-ribbon">FEITO COM CARINHO PELA CAMIS ♡</div>
+    </section>
+
+    <section class="catalog-section" id="catalogo">
+      <div class="section-heading">
+        <div><span class="eyebrow">ESCOLHA O SEU FAVORITO</span><h2>Pets disponíveis <span>♡</span></h2></div>
+        <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Pesquisar pet..."></label>
+      </div>
+      <div class="filters" id="filters">
+        <button class="filter active" data-filter="todos">Todos</button>
+        <button class="filter" data-filter="normal">Normal</button>
+        <button class="filter" data-filter="neon">Neon</button>
+        <button class="filter" data-filter="mega">Mega Neon</button>
+        <button class="filter" data-filter="fly">Fly</button>
+        <button class="filter" data-filter="ride">Ride</button>
+      </div>
+      <div class="catalog-grid" id="catalog-grid">
+        <div class="empty-state"><span>🎀</span><h3>O inventário está sendo preparado!</h3><p>Em breve os pets da Camis estarão aqui.</p></div>
+      </div>
+    </section>
+
+    <footer class="footer">Feito com carinho ♡ <strong>Lojinha da Camis</strong></footer>
+  </main>
+
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Meu carrinho" aria-hidden="true">
+    <div class="drawer-head"><div><span class="eyebrow">SEUS FAVORITOS</span><h2>Meu carrinho ♡</h2></div><button id="close-cart" class="icon-button" aria-label="Fechar carrinho">×</button></div>
+    <div class="reservation-note"><span>◷</span><div><strong>Seus pets ficam reservados por 10 minutos!</strong><small>O tempo começa quando você confirmar a reserva.</small></div></div>
+    <div id="cart-items" class="cart-items"><div class="cart-empty">Seu carrinho está vazio ♡</div></div>
+    <div class="cart-bottom"><div class="total-line"><span>Total</span><strong id="cart-total">R$ 0,00</strong></div><button class="checkout-button" id="checkout" type="button" disabled>Finalizar no WhatsApp ↗</button><p class="checkout-help">A reserva será confirmada antes de abrir o WhatsApp.</p></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="assets/js/app.js?v=1"></script>
+</body>
+</html>
