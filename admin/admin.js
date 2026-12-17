@@ -7,6 +7,8 @@ const root=document.querySelector(".admin-page");
 const money=n=>Number(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notice(msg,bad=false){let el=document.getElementById("admin-feedback");if(!el){el=document.createElement("div");el.id="admin-feedback";root.prepend(el)}el.textContent=msg;el.style.cssText="padding:12px 15px;margin:15px 0;border-radius:12px;background:"+(bad?"#fff0ed":"#edf8ef")+";color:"+(bad?"#9d2630":"#28633a")+";font-size:13px"}
+window.addEventListener("error",event=>{if(root)notice("O painel encontrou um erro ao abrir: "+(event.message||"erro de JavaScript")+". Atualize a página; se continuar, envie esta mensagem.",true)});
+window.addEventListener("unhandledrejection",event=>{if(root)notice("Não foi possível concluir uma operação do painel: "+(event.reason?.message||String(event.reason||"erro inesperado")),true)});
 function loginView(){root.innerHTML=`<div class="admin-title"><span class="eyebrow">ÁREA DA VENDEDORA</span><h1>Painel da Camis ♡</h1><p>Entre com a conta Google autorizada para gerenciar sua lojinha.</p></div><div class="google-login-wrap"><button class="primary-button google-login" id="google-login" type="button">G · Entrar com Google</button><p class="login-hint">Somente a conta autorizada da Camis terá acesso ao painel.</p></div>`;$("google-login").addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;b.textContent="Abrindo Google...";const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname,queryParams:{prompt:"select_account"}}});if(error){b.disabled=false;b.textContent="G · Entrar com Google";notice("Não foi possível iniciar o login Google: "+error.message,true)}})}
 function $(id){return document.getElementById(id)}
 async function renderAdmin(){
@@ -156,5 +158,5 @@ async function loadOrders(history=false){
  box.querySelectorAll("[data-deliver]").forEach(btn=>btn.addEventListener("click",async()=>{const order=data.find(x=>x.id===btn.dataset.deliver);if(!confirm("Confirmar que o pedido #"+order.order_code+" foi entregue?"))return;btn.disabled=true;btn.textContent="Salvando...";const {error}=await db.rpc("camis_complete_order_delivery",{p_order_id:btn.dataset.deliver});if(error){notice(error.message,true);btn.disabled=false;btn.textContent="Marcar como entregue";return}notice("Pedido marcado como entregue e enviado ao histórico! ♡");await loadOrders(false)}));
 }
 
-db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{if(session?.user)renderAdmin();else loginView()},0)});
-renderAdmin();
+db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{if(session?.user)renderAdmin().catch(err=>notice("Erro ao abrir o painel: "+(err?.message||String(err)),true));else loginView()},0)});
+renderAdmin().catch(err=>{root.innerHTML='<div class="admin-title"><h1>Não foi possível abrir o painel</h1><p>'+esc(err?.message||String(err))+"</p><button class=\"primary-button\" onclick=\"location.reload()\">Tentar novamente</button></div>";});
