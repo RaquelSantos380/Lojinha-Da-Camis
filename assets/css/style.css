@@ -40,3 +40,10 @@
 .customer-order>strong{color:#9d2630;font-size:14px}.customer-order small{color:var(--muted)}
 .customer-status{font-size:11px;font-weight:700}.customer-status.done{color:#287345}.customer-status.pending{color:#a66b19}
 @media(max-width:620px){.account-open{font-size:10px;padding:8px}.topbar{gap:6px}.brand span{font-size:13px}}
+
+
+/* Navegação da vitrine: link de encomenda integrado à paleta bordô. */
+.order-open{display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;border:1px solid #efd9d9;border-radius:999px;background:#fffaf8;color:var(--red);text-decoration:none;font:700 12px 'DM Sans';white-space:nowrap;transition:background .18s,border-color .18s,color .18s}
+.order-open:hover{background:var(--red-soft);border-color:#e9c4c5;color:var(--red-dark)}
+.account-open{color:var(--red);text-decoration:none}
+@media(max-width:620px){.order-open{font-size:10px;padding:8px 10px}.topbar{gap:5px}.brand span{font-size:12px}}
