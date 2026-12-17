@@ -1,6 +1,6 @@
 /* Painel de encomendas personalizadas da Camis. */
 (function(){
- const db=window.supabase.createClient("https://vcmpxujybffopcomgyca.supabase.co","sb_publishable_ARyNaEdP81vu9nAEFVhX0A_lYHpKeK9");
+ const db=window.camisSupabase || window.supabase.createClient("https://vcmpxujybffopcomgyca.supabase.co","sb_publishable_ARyNaEdP81vu9nAEFVhX0A_lYHpKeK9");
  const $=id=>document.getElementById(id);
  const money=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
  const labels={pending:"Aguardando avaliação",countered:"Contraproposta enviada · aguardando cliente",accepted:"Proposta aceita pela Camis",declined:"Proposta recusada",counter_accepted:"Cliente aceitou a contraproposta",counter_rejected:"Cliente recusou a contraproposta",completed:"Encomenda concluída",cancelled:"Encomenda cancelada"};
