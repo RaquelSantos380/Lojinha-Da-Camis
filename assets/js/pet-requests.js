@@ -54,6 +54,17 @@
    btn.textContent="Proposta enviada ✓";
    setTimeout(()=>{$("pet-request-dialog").close();btn.disabled=false;btn.textContent="Enviar proposta";},1800);
    await window.loadCustomerPetRequests?.();
+   setTimeout(async()=>{
+    const requestDialog=$("pet-request-dialog"),ordersDialog=$("my-orders-dialog");
+    if(requestDialog?.open)requestDialog.close();
+    const ordersBox=$("customer-orders-list");
+    if(ordersBox){
+     const {data:orders,error:ordersError}=await db.from("camis_orders").select("*,camis_order_items(*)").order("created_at",{ascending:false});
+     ordersBox.innerHTML=ordersError?'<h3 class="customer-section-title">Compras do estoque</h3><p class="request-help">Não foi possível carregar as compras agora.</p>':!orders?.length?'<h3 class="customer-section-title">Compras do estoque</h3><p class="request-help">Você ainda não fez compras do estoque. ♡</p>':'<h3 class="customer-section-title">Compras do estoque</h3>'+orders.map(o=>'<article class="customer-order"><strong>Pedido #'+esc(o.order_code)+'</strong><span class="customer-status '+(o.status==="delivered"?"done":"pending")+'">'+(o.status==="delivered"?"Pedido entregue ✓":o.status==="cancelled"?"Pedido cancelado":"Em andamento")+'</span><small>'+new Date(o.created_at).toLocaleString("pt-BR")+'</small><div>'+(o.camis_order_items||[]).map(it=>esc(it.pet_name)+" · "+money(it.unit_price)).join("<br>")+'</div><b>'+money(o.total)+'</b></article>').join("");
+    }
+    if(ordersDialog&&!ordersDialog.open)ordersDialog.showModal();
+    await window.loadCustomerPetRequests?.();
+   },700);
   }catch(err){$("request-feedback").textContent="Não foi possível enviar: "+(err.message||"erro inesperado");btn.disabled=false;btn.textContent="Tentar novamente";}
  }
  async function loadCustomerPetRequests(){
