@@ -30,10 +30,13 @@ async function savePet(e){
 }
 
 
+const CATEGORY_PRESETS={pets:{variation:"",price:""},toys:{variation:"B",price:"0.49"},vehicles:{variation:"V",price:"0.49"},stickers:{variation:"G",price:"0.03"},other:{variation:"",price:""}};
+function presetFor(category){return CATEGORY_PRESETS[category]||CATEGORY_PRESETS.pets}
+function batchTools(items,render){const wrap=document.createElement("div");wrap.className="batch-tools";wrap.innerHTML='<label>Variação para todos<input data-bulk-variation placeholder="Ex.: NFR, MR, R"></label><button type="button" class="primary-button" data-apply-variation>Aplicar variação</button><label>Valor em lote (R$)<input type="number" min="0" step="0.01" data-bulk-price placeholder="Ex.: 0,49"></label><button type="button" class="primary-button" data-apply-price>Aplicar valor a todos</button><small data-bulk-hint>Depois você ainda pode ajustar cada item.</small>';wrap.querySelector("[data-apply-variation]").onclick=()=>{const v=wrap.querySelector("[data-bulk-variation]").value.trim();items.forEach(p=>p.variation=v);render()};wrap.querySelector("[data-apply-price]").onclick=()=>{const v=wrap.querySelector("[data-bulk-price]").value.trim().replace(",",".");if(v===""||!Number.isFinite(Number(v))||Number(v)<0){wrap.querySelector("[data-bulk-hint]").textContent="Digite um valor válido.";return}items.forEach(p=>p.price=v);render()};return wrap}
 let multiItems=[];
 function prepareMulti(e){
  const files=Array.from(e.target.files||[]);
- multiItems=files.filter(f=>["image/jpeg","image/png","image/webp"].includes(f.type)).map(file=>({file,preview:URL.createObjectURL(file),name:"",variation:"Normal",price:""}));
+ multiItems=files.filter(f=>["image/jpeg","image/png","image/webp"].includes(f.type)).map(file=>({file,preview:URL.createObjectURL(file),name:"",variation:presetFor($("#multi-category").value).variation,price:presetFor($("#multi-category").value).price}));
  renderMulti();
  if(files.length!==multiItems.length)notice("Alguns arquivos foram ignorados. Use JPG, PNG ou WEBP.",true);
 }
@@ -92,7 +95,7 @@ async function prepareBatch(e){
    const ctx=canvas.getContext("2d");
    ctx.drawImage(img,col*cw,row*ch,cw,ch,0,0,canvas.width,canvas.height);
    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
-   batchItems.push({blob,preview:canvas.toDataURL("image/png"),name:"",variation:"Normal",price:""});
+   batchItems.push({blob,preview:canvas.toDataURL("image/png"),name:"",variation:presetFor($("#batch-category").value).variation,price:presetFor($("#batch-category").value).price});
   }
   URL.revokeObjectURL(url);renderBatch();
  }catch(err){console.error(err);notice("Não foi possível separar essa imagem. Tente outra.",true)}
