@@ -73,3 +73,5 @@
 .order-items{font-size:12px;line-height:1.7;color:var(--muted);padding:9px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .order-card-foot{margin-top:10px}
 .delivered-label{font-size:12px;color:#287345;font-weight:700}
+
+.batch-tools{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end;padding:13px;margin:12px 0;border:1px solid #eadcda;border-radius:14px;background:#fffaf8}.batch-tools label{display:grid;gap:5px;font-size:12px;color:#675454}.batch-tools input{width:100%;min-width:0;padding:10px;border:1px solid #e7d9d6;border-radius:9px;background:white;color:#382d2d}.batch-tools button{white-space:nowrap;padding:10px 13px}.batch-tools small{grid-column:1/-1;color:#887979;font-size:11px}@media(max-width:480px){.batch-tools{grid-template-columns:1fr}.batch-tools button{width:100%}}
