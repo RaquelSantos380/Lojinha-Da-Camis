@@ -46,15 +46,17 @@ const orderDialog=$("order-dialog");
 const customerLogin=$("customer-login");
 const myOrdersDialog=$("my-orders-dialog");
 const OWNER_EMAIL="camisvendasadoptme@gmail.com";
-async function updateCustomerButton(){const {data:{user}}=await db.auth.getUser();const button=$("customer-account");button.textContent="Meus pedidos ♡";button.dataset.role="customer";button.hidden=user?.email?.toLowerCase()===OWNER_EMAIL;}
+async function updateCustomerButton(){const {data:{user}}=await db.auth.getUser();const button=$("customer-account");button.textContent=user?"Meus pedidos ♡":"Entrar / Meus pedidos";button.dataset.role="customer";button.hidden=user?.email?.toLowerCase()===OWNER_EMAIL;}
 $("customer-account").addEventListener("click",async()=>{const {data:{user}}=await db.auth.getUser();if(!user){await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname}});return}if(user.email?.toLowerCase()===OWNER_EMAIL){window.location.href=new URL("admin/",window.location.href).href;return}await loadCustomerOrders();myOrdersDialog.showModal()});
 $("close-my-orders").addEventListener("click",()=>myOrdersDialog.close());
 async function loadCustomerOrders(){
- const box=$("customer-orders-list");box.innerHTML="Carregando seus pedidos...";
+ const box=$("customer-orders-list");box.innerHTML='<h3 class="customer-section-title">Compras do estoque</h3><p class="request-help">Carregando...</p>';
+ const requestsBox=$("customer-pet-requests-list");
+ if(requestsBox)requestsBox.innerHTML='<h3 class="customer-section-title">Encomendas personalizadas</h3><p class="request-help">Carregando suas encomendas...</p>';
  const {data,error}=await db.from("camis_orders").select("*,camis_order_items(*)").order("created_at",{ascending:false});
- if(error){box.textContent="Não foi possível carregar seus pedidos: "+error.message;return}
- if(!data?.length){box.innerHTML='<p class="request-help">Você ainda não fez compras do estoque. ♡</p>';}
- else box.innerHTML=data.map(o=>'<article class="customer-order"><strong>Pedido #'+escapeHtml(o.order_code)+'</strong><span class="customer-status '+(o.status==="delivered"?"done":"pending")+'">'+(o.status==="delivered"?"Pedido entregue ✓":o.status==="cancelled"?"Pedido cancelado":"Em andamento")+'</span><small>'+new Date(o.created_at).toLocaleString("pt-BR")+'</small><div>'+(o.camis_order_items||[]).map(it=>escapeHtml(it.pet_name)+" · "+money(it.unit_price)).join("<br>")+'</div><b>'+money(o.total)+'</b></article>').join("");
+ if(error){box.innerHTML='<h3 class="customer-section-title">Compras do estoque</h3><p class="request-help">Não foi possível carregar as compras: '+escapeHtml(error.message)+'</p>';}
+ else if(!data?.length){box.innerHTML='<h3 class="customer-section-title">Compras do estoque</h3><p class="request-help">Você ainda não fez compras do estoque. ♡</p>';}
+ else box.innerHTML='<h3 class="customer-section-title">Compras do estoque</h3>'+data.map(o=>'<article class="customer-order"><strong>Pedido #'+escapeHtml(o.order_code)+'</strong><span class="customer-status '+(o.status==="delivered"?"done":"pending")+'">'+(o.status==="delivered"?"Pedido entregue ✓":o.status==="cancelled"?"Pedido cancelado":"Em andamento")+'</span><small>'+new Date(o.created_at).toLocaleString("pt-BR")+'</small><div>'+(o.camis_order_items||[]).map(it=>escapeHtml(it.pet_name)+" · "+money(it.unit_price)).join("<br>")+'</div><b>'+money(o.total)+'</b></article>').join("");
  if(window.loadCustomerPetRequests)await window.loadCustomerPetRequests();
 }
 db.auth.onAuthStateChange(()=>{setTimeout(updateCustomerButton,0)});updateCustomerButton();
