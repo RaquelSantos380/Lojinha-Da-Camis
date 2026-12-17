@@ -33,3 +33,10 @@
 .order-dialog label{display:grid;gap:6px;font-size:12px;font-weight:700}
 .order-dialog input{width:100%;padding:12px;border:1px solid #eadada;border-radius:10px;font:inherit;font-size:13px}
 .order-dialog .checkout-button{width:100%;margin-top:4px}
+
+.account-open{border:1px solid #eadada;background:#fff;color:#9d2630;border-radius:999px;padding:9px 12px;font:600 11px 'DM Sans';cursor:pointer;white-space:nowrap}
+.my-orders-wrap{padding:22px;display:grid;gap:12px}.my-orders-wrap h2{font:24px Georgia,serif;margin:0}.my-orders-wrap p{font-size:12px;color:var(--muted);margin:0}
+.customer-order{display:grid;gap:7px;padding:13px;border:1px solid #efdfdf;border-radius:12px;margin-top:10px;font-size:12px}
+.customer-order>strong{color:#9d2630;font-size:14px}.customer-order small{color:var(--muted)}
+.customer-status{font-size:11px;font-weight:700}.customer-status.done{color:#287345}.customer-status.pending{color:#a66b19}
+@media(max-width:620px){.account-open{font-size:10px;padding:8px}.topbar{gap:6px}.brand span{font-size:13px}}
