@@ -26,10 +26,11 @@
   const status=includedOnly?$("included-request-status"):$("request-admin-status");
   if(!target||!status)return;
   status.textContent="Carregando encomendas...";target.replaceChildren();
-  const {data:{user}}=await db.auth.getUser();adminUser=user;
+  try {
+  const {data:{user},error:userError}=await db.auth.getUser();if(userError)throw userError;adminUser=user;
   const q=db.from("camis_pet_requests").select("*").order("created_at",{ascending:false});
   const {data,error}=await (includedOnly?q.eq("show_in_orders",true):q);
-  if(error){status.textContent="Não foi possível carregar: "+error.message;return;}
+  if(error)throw error;
   if(!data?.length){status.textContent=includedOnly?"Nenhuma encomenda foi incluída nesta área.":"Nenhuma proposta de encomenda recebida ainda.";return;}
   status.textContent=data.length+" encomenda(s) encontrada(s).";
   for(const req of data){
@@ -81,6 +82,10 @@
     }
    }
    target.append(card);
+  }
+  } catch(err) {
+   console.error("Erro ao carregar encomendas da Camis:",err);
+   status.textContent="Erro ao carregar encomendas: "+(err?.message||String(err))+". Toque em Atualizar para tentar novamente.";
   }
  }
  async function update(req,values,button){
