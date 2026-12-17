@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#a91622"><title>Painel | Lojinha da Camis</title>
+<link rel="icon" href="../assets/favicon-camis.png"><link rel="stylesheet" href="../assets/css/style.css?v=2"><link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body class="admin-body">
+<header class="topbar"><a class="brand" href="../">♡ <span>Lojinha da Camis</span></a><a class="back-link" href="../">Voltar à loja ↗</a></header>
+<main class="admin-page">
+  <div class="admin-title"><span class="eyebrow">ÁREA DA VENDEDORA</span><h1>Painel da Camis ♡</h1><p>Gerencie os pets e acompanhe as reservas da sua lojinha.</p></div>
+  <div class="admin-notice"><strong>Configuração em andamento</strong><span>O painel visual está pronto para receber a conexão segura com o Supabase. O cadastro e as alterações de estoque serão ativados depois da configuração do banco e do acesso da Camis.</span></div>
+  <nav class="admin-tabs"><button class="admin-tab active" data-tab="pets">Meus pets</button><button class="admin-tab" data-tab="reservas">Reservas</button></nav>
+  <section class="admin-panel active" id="pets">
+    <div class="panel-heading"><div><h2>Inventário de pets</h2><p>Adicione os pets que estarão disponíveis na loja.</p></div><button class="primary-button" disabled>+ Adicionar pet</button></div>
+    <div class="pet-form-preview">
+      <label>Nome do pet<input placeholder="Ex.: Frost Fury" disabled></label>
+      <div class="form-row"><label>Variação<select disabled><option>Normal</option><option>Neon</option><option>Mega Neon</option></select></label><label>Preço (R$)<input placeholder="0,00" disabled></label></div>
+      <label>Foto do pet<input type="file" accept="image/*" disabled></label>
+      <button class="primary-button" disabled>Salvar pet</button>
+    </div>
+    <div class="admin-empty"><span>🎀</span><strong>Nenhum pet cadastrado ainda</strong><small>Depois de conectar o banco, os pets cadastrados aparecerão aqui.</small></div>
+  </section>
+  <section class="admin-panel" id="reservas">
+    <div class="panel-heading"><div><h2>Reservas ativas</h2><p>As reservas terão duração de 10 minutos.</p></div></div>
+    <div class="admin-empty"><span>◷</span><strong>Nenhuma reserva para mostrar</strong><small>As reservas aparecerão aqui quando o sistema estiver conectado.</small></div>
+  </section>
+  <footer class="footer">Feito com carinho ♡ <strong>Lojinha da Camis</strong></footer>
+</main>
+<script src="admin.js?v=1"></script>
+</body></html>
