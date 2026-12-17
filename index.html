@@ -7,7 +7,7 @@
   <meta name="description" content="Lojinha da Camis — pets do Adopt Me.">
   <title>Lojinha da Camis ♡</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon-camis.svg">
-  <link rel="stylesheet" href="assets/css/style.css?v=3">
+  <link rel="stylesheet" href="assets/css/style.css?v=4">
 </head>
 <body>
   <header class="topbar">
@@ -45,8 +45,8 @@
     <div id="cart-items" class="cart-items"><div class="cart-empty">Seu carrinho está vazio ♡</div></div>
     <div class="cart-bottom"><div class="total-line"><span>Total</span><strong id="cart-total">R$ 0,00</strong></div><button class="checkout-button" id="checkout" type="button" disabled>Finalizar no WhatsApp ↗</button><p class="checkout-help">A reserva será confirmada antes de abrir o WhatsApp.</p></div>
   </aside>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog class="order-dialog" id="order-dialog"><form id="order-form"><div class="order-dialog-head"><span class="eyebrow">FINALIZAR PEDIDO</span><button type="button" class="icon-button" id="cancel-order" aria-label="Fechar">×</button></div><h2>Quase lá! ♡</h2><p>Informe seus dados para registrar o pedido e receber seu número.</p><label>Seu nome<input id="customer-name" required minlength="2" maxlength="80" placeholder="Como podemos te chamar?"></label><label>Seu nick do Roblox<input id="customer-roblox" required minlength="2" maxlength="40" placeholder="Seu usuário no Roblox"></label><button class="checkout-button" id="confirm-order" type="submit">Confirmar pedido e abrir WhatsApp ↗</button></form></dialog>\n  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/js/app.js?v=4"></script>
+  <script src="assets/js/app.js?v=5"></script>
 </body>
 </html>
