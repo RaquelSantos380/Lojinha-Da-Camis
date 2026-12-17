@@ -79,9 +79,14 @@ async function prepareBatch(e){
   await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
   const cw=img.naturalWidth/3,ch=img.naturalHeight/4;batchItems=[];
   for(let i=0;i<12;i++){
-   const col=i%3,row=Math.floor(i/3),side=Math.min(cw,ch),canvas=document.createElement("canvas");
+   const col=i%3,row=Math.floor(i/3),canvas=document.createElement("canvas");
    canvas.width=420;canvas.height=420;
-   canvas.getContext("2d").drawImage(img,col*cw+(cw-side)/2,row*ch+(ch-side)/2,side,side,0,0,420,420);
+   const ctx=canvas.getContext("2d");
+   // Fundo branco e encaixe proporcional: preserva o pet inteiro, sem cortar cabeça, patas ou cauda.
+   ctx.fillStyle="#ffffff";ctx.fillRect(0,0,420,420);
+   const pad=24,scale=Math.min((420-pad*2)/cw,(420-pad*2)/ch);
+   const dw=cw*scale,dh=ch*scale;
+   ctx.drawImage(img,col*cw,row*ch,cw,ch,(420-dw)/2,(420-dh)/2,dw,dh);
    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",.9));
    batchItems.push({blob,preview:canvas.toDataURL("image/webp",.8),name:"",variation:"Normal",price:""});
   }
