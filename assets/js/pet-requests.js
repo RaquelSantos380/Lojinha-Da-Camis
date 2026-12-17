@@ -2,7 +2,7 @@
 (function(){
  const URL="https://vcmpxujybffopcomgyca.supabase.co";
  const KEY="sb_publishable_ARyNaEdP81vu9nAEFVhX0A_lYHpKeK9";
- const db=window.supabase.createClient(URL,KEY);
+ const db=window.camisSupabase || window.supabase.createClient(URL,KEY);
  const $=id=>document.getElementById(id);
  const money=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
