@@ -80,15 +80,12 @@ async function prepareBatch(e){
   const cw=img.naturalWidth/3,ch=img.naturalHeight/4;batchItems=[];
   for(let i=0;i<12;i++){
    const col=i%3,row=Math.floor(i/3),canvas=document.createElement("canvas");
-   canvas.width=420;canvas.height=420;
+   // Recorta somente a célula original: mantém o fundo, as cores e a proporção exatamente como vieram.
+   canvas.width=Math.max(1,Math.round(cw));canvas.height=Math.max(1,Math.round(ch));
    const ctx=canvas.getContext("2d");
-   // Fundo branco e encaixe proporcional: preserva o pet inteiro, sem cortar cabeça, patas ou cauda.
-   ctx.fillStyle="#ffffff";ctx.fillRect(0,0,420,420);
-   const pad=24,scale=Math.min((420-pad*2)/cw,(420-pad*2)/ch);
-   const dw=cw*scale,dh=ch*scale;
-   ctx.drawImage(img,col*cw,row*ch,cw,ch,(420-dw)/2,(420-dh)/2,dw,dh);
-   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",.9));
-   batchItems.push({blob,preview:canvas.toDataURL("image/webp",.8),name:"",variation:"Normal",price:""});
+   ctx.drawImage(img,col*cw,row*ch,cw,ch,0,0,canvas.width,canvas.height);
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+   batchItems.push({blob,preview:canvas.toDataURL("image/png"),name:"",variation:"Normal",price:""});
   }
   URL.revokeObjectURL(url);renderBatch();
  }catch(err){console.error(err);notice("Não foi possível separar essa imagem. Tente outra.",true)}
@@ -109,8 +106,8 @@ async function saveBatch(){
  for(const p of ready){
   btn.textContent="Salvando "+(saved+failed.length+1)+"/"+ready.length+"...";
   try{
-   const file=new File([p.blob],"pet-"+(p.index+1)+".webp",{type:"image/webp"}),path=crypto.randomUUID()+".webp";
-   const up=await db.storage.from("camis-pet-images").upload(path,file,{upsert:false,contentType:"image/webp"});if(up.error)throw up.error;
+   const file=new File([p.blob],"pet-"+(p.index+1)+".png",{type:"image/png"}),path=crypto.randomUUID()+".png";
+   const up=await db.storage.from("camis-pet-images").upload(path,file,{upsert:false,contentType:"image/png"});if(up.error)throw up.error;
    const ins=await db.from("camis_pets").insert({name:p.name.trim(),variation:p.variation,price:Number(p.price),image_path:path});if(ins.error)throw ins.error;
    saved++;
   }catch(err){failed.push("Recorte "+(p.index+1)+": "+(err.message||"erro"))}
