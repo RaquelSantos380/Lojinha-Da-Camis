@@ -64,3 +64,5 @@
 .request-chat form{display:grid;gap:7px}
 .request-chat textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px;font:12px 'DM Sans'}
 #customer-pet-requests-list{margin-top:16px}
+
+.request-preview[hidden],.request-customer-image[hidden]{display:none!important}
