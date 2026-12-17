@@ -51,10 +51,31 @@ $$;
 revoke all on function public.is_camis_admin() from public;
 grant execute on function public.is_camis_admin() to anon, authenticated;
 
+-- Visitantes não consultam a tabela diretamente. A vitrine usa uma função
+-- que também oculta pets com reserva ainda válida.
 drop policy if exists "Public sees available Camis pets" on public.camis_pets;
-create policy "Public sees available Camis pets"
-on public.camis_pets for select to anon, authenticated
-using (available = true);
+
+create or replace function public.camis_list_available_pets()
+returns table (
+  id uuid, name text, variation text, price numeric, image_path text
+)
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select p.id, p.name, p.variation, p.price, p.image_path
+    from public.camis_pets p
+   where p.available = true
+     and not exists (
+       select 1 from public.camis_pet_reservations r
+        where r.pet_id = p.id and r.expires_at > now()
+     )
+   order by p.created_at desc;
+$;
+
+revoke all on function public.camis_list_available_pets() from public;
+grant execute on function public.camis_list_available_pets() to anon, authenticated;
 
 drop policy if exists "Camis admins manage pets" on public.camis_pets;
 create policy "Camis admins manage pets"
