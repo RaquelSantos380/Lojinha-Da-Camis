@@ -40,8 +40,9 @@ function prepareMulti(e){
 function renderMulti(){
  const box=$("multi-grid");
  if(!multiItems.length){box.innerHTML='<div class="batch-empty">Selecione várias fotos para começar ♡</div>';$("multi-status").textContent="Nenhuma foto selecionada.";$("save-multi").disabled=true;return}
- box.innerHTML=multiItems.map((p,i)=>'<article class="batch-card"><img src="'+p.preview+'" alt="Foto do pet '+(i+1)+'"><div class="batch-fields"><strong>Pet '+String(i+1).padStart(2,"0")+'</strong><label>Nome<input data-mi="'+i+'" data-field="name" placeholder="Nome do pet"></label><div class="batch-two"><label>Variação<select data-mi="'+i+'" data-field="variation">'+["Normal","Neon","Mega Neon","Fly","Ride","Fly Ride"].map(v=>'<option>'+v+'</option>').join("")+'</select></label><label>Preço (R$)<input data-mi="'+i+'" data-field="price" type="number" min="0" step="0.01" placeholder="0,00"></label></div></div></article>').join("");
+ box.innerHTML=multiItems.map((p,i)=>'<article class="batch-card"><img src="'+p.preview+'" alt="Foto do pet '+(i+1)+'"><div class="batch-fields"><strong>Pet '+String(i+1).padStart(2,"0")+'</strong><label>Nome<input data-mi="'+i+'" data-field="name" placeholder="Nome do pet"></label><div class="batch-two"><label>Variação<select data-mi="'+i+'" data-field="variation">'+["Normal","Neon","Mega Neon","Fly","Ride","Fly Ride"].map(v=>'<option>'+v+'</option>').join("")+'</select></label><label>Preço (R$)<input data-mi="'+i+'" data-field="price" type="number" min="0" step="0.01" placeholder="0,00"></label></div><button type="button" class="primary-button save-one-pet" data-save-mi="'+i+'">Salvar este pet</button></div></article>').join("");
  box.querySelectorAll("[data-mi]").forEach(el=>el.addEventListener("input",()=>{multiItems[Number(el.dataset.mi)][el.dataset.field]=el.value;updateMultiStatus()}));
+ box.querySelectorAll("[data-save-mi]").forEach(btn=>btn.addEventListener("click",()=>saveOneMulti(Number(btn.dataset.saveMi),btn)));
  updateMultiStatus();
 }
 function updateMultiStatus(){
@@ -49,20 +50,26 @@ function updateMultiStatus(){
  $("multi-status").textContent=n+" de "+multiItems.length+" pets preenchidos.";
  $("save-multi").disabled=n===0;
 }
+async function insertMultiPet(p){
+ if(p.file.size>5*1024*1024)throw new Error("A foto deve ter no máximo 5 MB.");
+ const ext=p.file.type==="image/png"?"png":p.file.type==="image/webp"?"webp":"jpg",path=crypto.randomUUID()+"."+ext;
+ const up=await db.storage.from("camis-pet-images").upload(path,p.file,{upsert:false,contentType:p.file.type});if(up.error)throw up.error;
+ const ins=await db.from("camis_pets").insert({name:p.name.trim(),variation:p.variation,price:Number(p.price),image_path:path});if(ins.error)throw ins.error;
+}
+async function saveOneMulti(index,button){
+ const p=multiItems[index];if(!p||!p.name.trim()||p.price===""||Number(p.price)<0){notice("Preencha nome e preço deste pet antes de salvar.",true);return}
+ button.disabled=true;button.textContent="Salvando...";
+ try{await insertMultiPet(p);multiItems.splice(index,1);notice("Pet salvo separadamente! ♡");await loadPets();renderMulti()}
+ catch(err){notice(err.message||"Não foi possível salvar este pet.",true);button.disabled=false;button.textContent="Salvar este pet"}
+}
 async function saveMulti(){
  const ready=multiItems.map((p,i)=>({...p,index:i})).filter(p=>p.name.trim()&&p.price!==""&&Number(p.price)>=0);
  if(!ready.length)return;
  const btn=$("save-multi");btn.disabled=true;let saved=0,failed=[],savedIndexes=[];
  for(const p of ready){
   btn.textContent="Salvando "+(saved+failed.length+1)+"/"+ready.length+"...";
-  try{
-   if(p.file.size>5*1024*1024)throw new Error("A foto deve ter no máximo 5 MB.");
-   const ext=p.file.type==="image/png"?"png":p.file.type==="image/webp"?"webp":"jpg";
-   const path=crypto.randomUUID()+"."+ext;
-   const up=await db.storage.from("camis-pet-images").upload(path,p.file,{upsert:false,contentType:p.file.type});if(up.error)throw up.error;
-   const ins=await db.from("camis_pets").insert({name:p.name.trim(),variation:p.variation,price:Number(p.price),image_path:path});if(ins.error)throw ins.error;
-   saved++;savedIndexes.push(p.index);
-  }catch(err){failed.push("Foto "+(p.index+1)+": "+(err.message||"erro"))}
+  try{await insertMultiPet(p);saved++;savedIndexes.push(p.index)}
+  catch(err){failed.push("Foto "+(p.index+1)+": "+(err.message||"erro"))}
  }
  btn.textContent="Cadastrar todos os pets";btn.disabled=false;
  if(saved){notice(saved+" pet(s) cadastrado(s) com sucesso! ♡");await loadPets();multiItems=multiItems.filter((p,i)=>!savedIndexes.includes(i));renderMulti()}
