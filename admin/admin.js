@@ -26,7 +26,7 @@ async function savePet(e){
  try{
   const id=$("pet-id").value;let image_path=null;const file=$("pet-image").files[0];
   if(file){if(file.size>5*1024*1024)throw new Error("A imagem deve ter no máximo 5 MB.");const ext=file.name.split(".").pop().toLowerCase();const path=crypto.randomUUID()+"."+ext;const {error:upErr}=await db.storage.from("camis-pet-images").upload(path,file,{upsert:false,contentType:file.type});if(upErr)throw upErr;image_path=path}
-  const row={name:$("pet-name").value.trim(),variation:$("pet-variation").value,price:Number($("pet-price").value),...(image_path?{image_path}:{})};
+  const row={name:$("pet-name").value.trim(),category:$("pet-category").value,variation:$("pet-variation").value,price:Number($("pet-price").value),...(image_path?{image_path}:{})};
   const result=id?await db.from("camis_pets").update(row).eq("id",id):await db.from("camis_pets").insert(row);
   if(result.error)throw result.error;notice("Pet salvo com sucesso! ♡");clearForm();await loadPets();
  }catch(err){notice(err.message||"Erro ao salvar pet.",true)}finally{btn.disabled=false}
