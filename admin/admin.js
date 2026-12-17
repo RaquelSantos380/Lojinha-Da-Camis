@@ -43,11 +43,12 @@ function prepareMulti(e){
 function renderMulti(){
  const box=$("multi-grid");
  if(!multiItems.length){box.innerHTML='<div class="batch-empty">Selecione várias fotos para começar ♡</div>';$("multi-status").textContent="Nenhuma foto selecionada.";$("save-multi").disabled=true;return}
- box.innerHTML=multiItems.map((p,i)=>'<article class="batch-card"><img src="'+p.preview+'" alt="Foto do pet '+(i+1)+'"><div class="batch-fields"><strong>Pet '+String(i+1).padStart(2,"0")+'</strong><label>Nome<input data-mi="'+i+'" data-field="name" placeholder="Nome do pet"></label><div class="batch-two"><label>Variação<select data-mi="'+i+'" data-field="variation">'+["Normal","Neon","Mega Neon","Fly","Ride","Fly Ride"].map(v=>'<option>'+v+'</option>').join("")+'</select></label><label>Preço (R$)<input data-mi="'+i+'" data-field="price" type="number" min="0" step="0.01" placeholder="0,00"></label></div><button type="button" class="primary-button save-one-pet" data-save-mi="'+i+'">Salvar este pet</button></div></article>').join("");
+ box.innerHTML=multiItems.map((p,i)=>'<article class="batch-card"><img src="'+p.preview+'" alt="Foto do pet '+(i+1)+'"><div class="batch-fields"><strong>Pet '+String(i+1).padStart(2,"0")+'</strong><label>Nome<input data-mi="'+i+'" data-field="name" placeholder="Nome do pet"></label><div class="batch-two"><label>Variação<select data-mi="'+i+'" data-field="variation" type="text" placeholder="Ex.: M, MR, FR, R (opcional)"></label><label>Preço (R$)<input data-mi="'+i+'" data-field="price" type="number" min="0" step="0.01" placeholder="0,00"></label></div><button type="button" class="primary-button save-one-pet" data-save-mi="'+i+'">Salvar este pet</button></div></article>').join("");
  box.querySelectorAll("[data-mi]").forEach(el=>el.addEventListener("input",()=>{multiItems[Number(el.dataset.mi)][el.dataset.field]=el.value;updateMultiStatus()}));
  box.querySelectorAll("[data-save-mi]").forEach(btn=>btn.addEventListener("click",()=>saveOneMulti(Number(btn.dataset.saveMi),btn)));
  updateMultiStatus();
 }
+$("#multi-category").addEventListener("change",()=>{const p=presetFor($("#multi-category").value);multiItems.forEach(item=>{item.variation=p.variation;item.price=p.price});renderMulti()});
 function updateMultiStatus(){
  const n=multiItems.filter(p=>p.name.trim()&&p.price!==""&&Number(p.price)>=0).length;
  $("multi-status").textContent=n+" de "+multiItems.length+" pets preenchidos.";
@@ -101,10 +102,11 @@ async function prepareBatch(e){
  }catch(err){console.error(err);notice("Não foi possível separar essa imagem. Tente outra.",true)}
 }
 function renderBatch(){
- $("batch-grid").innerHTML=batchItems.map((p,i)=>'<article class="batch-card"><img src="'+p.preview+'" alt="Recorte '+(i+1)+'"><div class="batch-fields"><strong>Pet '+String(i+1).padStart(2,"0")+'</strong><label>Nome<input data-bi="'+i+'" data-field="name" placeholder="Nome do pet"></label><div class="batch-two"><label>Variação<select data-bi="'+i+'" data-field="variation">'+["Normal","Neon","Mega Neon","Fly","Ride","Fly Ride"].map(v=>'<option>'+v+'</option>').join("")+'</select></label><label>Preço (R$)<input data-bi="'+i+'" data-field="price" type="number" min="0" step="0.01" placeholder="0,00"></label></div></div></article>').join("");
+ $("batch-grid").innerHTML=batchItems.map((p,i)=>'<article class="batch-card"><img src="'+p.preview+'" alt="Recorte '+(i+1)+'"><div class="batch-fields"><strong>Pet '+String(i+1).padStart(2,"0")+'</strong><label>Nome<input data-bi="'+i+'" data-field="name" placeholder="Nome do pet"></label><div class="batch-two"><label>Variação<select data-bi="'+i+'" data-field="variation" type="text" placeholder="Ex.: M, MR, FR, R (opcional)"></label><label>Preço (R$)<input data-bi="'+i+'" data-field="price" type="number" min="0" step="0.01" placeholder="0,00"></label></div></div></article>').join("");
  $("batch-grid").querySelectorAll("[data-bi]").forEach(el=>el.addEventListener("input",()=>{batchItems[Number(el.dataset.bi)][el.dataset.field]=el.value;updateBatchStatus()}));
  updateBatchStatus();
 }
+$("#batch-category").addEventListener("change",()=>{const p=presetFor($("#batch-category").value);batchItems.forEach(item=>{item.variation=p.variation;item.price=p.price});renderBatch()});
 function updateBatchStatus(){
  const n=batchItems.filter(p=>p.name.trim()!==""&&p.price!==""&&Number(p.price)>=0).length;
  $("batch-status").textContent=n+" de 12 pets preenchidos.";
