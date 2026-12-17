@@ -35,7 +35,14 @@ $("open-cart").addEventListener("click",openCart);$("close-cart").addEventListen
 $("search").addEventListener("input",e=>{state.search=e.target.value.trim().toLocaleLowerCase("pt-BR");renderCatalog()});
 $("filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;state.filter=b.dataset.filter;$("filters").querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderCatalog()});
 const orderDialog=$("order-dialog");
-$("checkout").addEventListener("click",()=>{if(state.cart.length)orderDialog.showModal()});
+const customerLogin=$("customer-login");
+const myOrdersDialog=$("my-orders-dialog");
+async function updateCustomerButton(){const {data:{user}}=await db.auth.getUser();$("customer-account").textContent=user?"Meus pedidos · "+(user.email||"Conta Google"):"Entrar / Meus pedidos";}
+$("customer-account").addEventListener("click",async()=>{const {data:{user}}=await db.auth.getUser();if(!user){await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname}});return}await loadCustomerOrders();myOrdersDialog.showModal()});
+$("close-my-orders").addEventListener("click",()=>myOrdersDialog.close());
+async function loadCustomerOrders(){const box=$("customer-orders-list");box.innerHTML="Carregando seus pedidos...";const {data,error}=await db.from("camis_orders").select("*,camis_order_items(*)").order("created_at",{ascending:false});if(error){box.textContent="Não foi possível carregar seus pedidos: "+error.message;return}if(!data?.length){box.textContent="Você ainda não fez pedidos por aqui. ♡";return}box.innerHTML=data.map(o=>'<article class="customer-order"><strong>Pedido #'+escapeHtml(o.order_code)+'</strong><span class="customer-status '+(o.status==="delivered"?"done":"pending")+'">'+(o.status==="delivered"?"Pedido entregue ✓":o.status==="cancelled"?"Pedido cancelado":"Em andamento")+'</span><small>'+new Date(o.created_at).toLocaleString("pt-BR")+'</small><div>'+(o.camis_order_items||[]).map(it=>escapeHtml(it.pet_name)+" · "+money(it.unit_price)).join("<br>")+'</div><b>'+money(o.total)+'</b></article>').join("")}
+db.auth.onAuthStateChange(()=>{setTimeout(updateCustomerButton,0)});updateCustomerButton();
+$("checkout").addEventListener("click",async()=>{if(!state.cart.length)return;const {data:{user}}=await db.auth.getUser();if(!user){toast("Entre com sua conta Google para fazer o pedido.");await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname}});return}orderDialog.showModal()});
 $("cancel-order").addEventListener("click",()=>orderDialog.close());
 $("order-form").addEventListener("submit",async e=>{
  e.preventDefault();if(!state.cart.length)return;
