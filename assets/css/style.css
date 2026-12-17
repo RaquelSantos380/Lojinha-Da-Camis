@@ -19,3 +19,7 @@
 .pet-photo{height:auto;aspect-ratio:1/1;background:#fff;padding:7px;display:grid;place-items:center}
 .pet-photo img{width:100%;height:100%;object-fit:contain;object-position:center;background:#fff}
 @media(max-width:760px){.pet-photo{height:auto;aspect-ratio:1/1;padding:6px}.pet-photo img{object-fit:contain}}
+
+/* Fotos da Camis: manter a imagem original sem trocar ou pintar o fundo */
+.pet-photo{background:transparent!important;padding:0!important;overflow:hidden;display:grid;place-items:center}
+.pet-photo img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:transparent!important}
