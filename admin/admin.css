@@ -44,3 +44,19 @@
 .batch-fields input,.batch-fields select{font-size:11px;padding:7px}
 .batch-actions span{font-size:10px}
 @media(max-width:600px){.batch-box>summary{align-items:flex-start;flex-direction:column;gap:3px}.batch-box>summary small{text-align:left;max-width:none}.batch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Inventário visual com miniaturas e edição */
+.inventory-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:20px}
+.inventory-card{overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#fff;min-width:0}
+.inventory-thumb{height:135px;background:#fff;display:grid;place-items:center;overflow:hidden;color:#c58b8d;font-size:34px}
+.inventory-thumb img{width:100%;height:100%;object-fit:contain;object-position:center}
+.inventory-info{padding:11px;display:grid;gap:5px}
+.inventory-info>strong{font-size:13px;color:var(--ink)}
+.inventory-info>small{font-size:11px;color:var(--muted)}
+.inventory-info .inventory-status{color:#8b6a6b}
+.inventory-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.inventory-actions .primary-button{padding:8px 10px;font-size:10px}
+.inventory-actions .secondary-action{background:#927b7b}
+.inventory-actions .delete-action{background:#9d2630}
+.order-open{margin-left:auto;margin-right:12px;text-decoration:none;border:1px solid var(--line);background:#fff8f6;color:var(--red);border-radius:999px;padding:9px 13px;font:700 12px 'DM Sans';white-space:nowrap}
+@media(max-width:520px){.inventory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.inventory-thumb{height:112px}.inventory-info{padding:9px}.inventory-actions{gap:4px}.inventory-actions .primary-button{padding:7px 8px;font-size:9px}.order-open{font-size:10px;padding:8px 10px;margin-right:6px}.brand{font-size:15px}}
