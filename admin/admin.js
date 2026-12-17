@@ -15,6 +15,8 @@ async function renderAdmin(){
  document.querySelectorAll(".admin-tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".admin-tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".admin-panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));if(b.dataset.tab==="pedidos")loadOrders(false);if(b.dataset.tab==="historico")loadOrders(true)}));
  $("logout").onclick=async()=>{await db.auth.signOut();loginView()};
  $("pet-form").onsubmit=savePet;$("cancel-edit").onclick=clearForm;$("refresh-orders").onclick=()=>loadOrders(false);$("refresh-history").onclick=()=>loadOrders(true);$("batch-image").addEventListener("change",prepareBatch);$("save-batch").addEventListener("click",saveBatch);$("multi-files").addEventListener("change",prepareMulti);$("save-multi").addEventListener("click",saveMulti);
+ $("#multi-category").addEventListener("change",()=>{const p=presetFor($("#multi-category").value);multiItems.forEach(item=>{item.variation=p.variation;item.price=p.price});renderMulti()});
+ $("#batch-category").addEventListener("change",()=>{const p=presetFor($("#batch-category").value);batchItems.forEach(item=>{item.variation=p.variation;item.price=p.price});renderBatch()});
  await loadPets();
 }
 function clearForm(){$("pet-form").reset();$("pet-id").value="";$("pet-form").style.display="none"}
@@ -48,7 +50,6 @@ function renderMulti(){
  box.querySelectorAll("[data-save-mi]").forEach(btn=>btn.addEventListener("click",()=>saveOneMulti(Number(btn.dataset.saveMi),btn)));
  updateMultiStatus();
 }
-$("#multi-category").addEventListener("change",()=>{const p=presetFor($("#multi-category").value);multiItems.forEach(item=>{item.variation=p.variation;item.price=p.price});renderMulti()});
 function updateMultiStatus(){
  const n=multiItems.filter(p=>p.name.trim()&&p.price!==""&&Number(p.price)>=0).length;
  $("multi-status").textContent=n+" de "+multiItems.length+" pets preenchidos.";
@@ -106,7 +107,6 @@ function renderBatch(){
  $("batch-grid").querySelectorAll("[data-bi]").forEach(el=>el.addEventListener("input",()=>{batchItems[Number(el.dataset.bi)][el.dataset.field]=el.value;updateBatchStatus()}));
  updateBatchStatus();
 }
-$("#batch-category").addEventListener("change",()=>{const p=presetFor($("#batch-category").value);batchItems.forEach(item=>{item.variation=p.variation;item.price=p.price});renderBatch()});
 function updateBatchStatus(){
  const n=batchItems.filter(p=>p.name.trim()!==""&&p.price!==""&&Number(p.price)>=0).length;
  $("batch-status").textContent=n+" de 12 pets preenchidos.";
