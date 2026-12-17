@@ -85,3 +85,10 @@
 .customer-session-actions button{border:1px solid #eadada;border-radius:999px;background:#fff;padding:9px 13px;color:#9d2630;font:700 11px 'DM Sans';cursor:pointer}
 .customer-session-actions button.secondary-action{background:#927b7b;color:#fff;border-color:#927b7b}
 .customer-session-actions button:hover{filter:brightness(.97)}
+
+/* Pagamento Pix no fechamento do pedido */
+.pix-payment-box{display:grid;gap:9px;margin:16px 0;padding:16px;border:1px solid #ead8d5;border-radius:16px;background:#fffaf8}
+.pix-payment-box p{margin:0;color:#705e5c;font-size:13px}
+.pix-payment-box .pix-key{display:block;padding:11px 12px;border-radius:10px;background:#fff;color:#8e2932;font-size:15px;overflow-wrap:anywhere;user-select:all}
+.pix-payment-box .pix-copy-button{justify-self:start;border:0;border-radius:999px;background:#8e2932;color:white;padding:10px 15px;font:700 12px "DM Sans";cursor:pointer}
+.pix-payment-box small{color:#766966;line-height:1.5}
