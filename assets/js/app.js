@@ -3,7 +3,7 @@ const SUPABASE_URL = "https://vcmpxujybffopcomgyca.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ARyNaEdP81vu9nAEFVhX0A_lYHpKeK9";
 const WHATSAPP_NUMBER = "556191403333";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-const state = { cart: [], pets: [], filter: "todos", search: "", reservationTokens: [] };
+const state = { cart: [], pets: [], filter: "todos", category: "all", sort: "price-desc", search: "", reservationTokens: [] };
 const $ = id => document.getElementById(id);
 const money = n => Number(n || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),3000)}
@@ -17,9 +17,13 @@ async function loadCatalog(){
 }
 function renderCatalog(){
  const grid=$("catalog-grid");
- const pets=state.pets.filter(p=>(state.filter==="todos"||p.tags.includes(state.filter))&&p.name.toLocaleLowerCase("pt-BR").includes(state.search));
- if(!pets.length){grid.innerHTML='<div class="empty-state"><span>🎀</span><h3>Nenhum pet encontrado.</h3><p>Experimente outra pesquisa ou volte mais tarde.</p></div>';return}
- grid.innerHTML=pets.map(p=>'<article class="pet-card"><div class="pet-photo">'+(p.image_path?'<img src="'+imageUrl(p.image_path)+'" alt="'+escapeHtml(p.name)+'" loading="lazy">':"🐾")+'</div><div class="pet-info"><div class="pet-name">'+escapeHtml(p.name)+'</div><div class="pet-meta">'+escapeHtml(p.variation||"Normal")+'</div><div class="pet-price">'+money(p.price)+'</div><button class="add-button" data-add="'+p.id+'">Adicionar ao carrinho ♡</button></div></article>').join("");
+ let pets=state.pets.filter(p=>(state.category==="all"||(p.category||"pets")===state.category)&&(state.filter==="todos"||p.tags.includes(state.filter))&&p.name.toLocaleLowerCase("pt-BR").includes(state.search));
+ if(state.sort==="price-desc")pets.sort((a,b)=>Number(b.price)-Number(a.price));
+ else if(state.sort==="price-asc")pets.sort((a,b)=>Number(a.price)-Number(b.price));
+ else pets.sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
+ if(!pets.length){grid.innerHTML='<div class="empty-state"><span>♡</span><h3>Nenhum item encontrado.</h3><p>Experimente outra categoria ou pesquisa.</p></div>';return}
+ const categoryNames={pets:"Pet",toys:"Brinquedo",vehicles:"Veículo",stickers:"Figurinha",other:"Outro"};
+ grid.innerHTML=pets.map(p=>'<article class="pet-card"><div class="pet-photo">'+(p.image_path?'<img src="'+imageUrl(p.image_path)+'" alt="'+escapeHtml(p.name)+'" loading="lazy">':"🐾")+'</div><div class="pet-info"><div class="pet-name">'+escapeHtml(p.name)+'</div><div class="pet-meta">'+escapeHtml(categoryNames[p.category||"pets"]||"Pet")+' · '+escapeHtml(p.variation||"Normal")+'</div><div class="pet-price">'+money(p.price)+'</div><button class="add-button" data-add="'+p.id+'">Adicionar ao carrinho ♡</button></div></article>').join("");
  grid.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>addToCart(b.dataset.add)));
 }
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -34,6 +38,9 @@ function closeCart(){document.body.classList.remove("drawer-open");$("cart-drawe
 $("open-cart").addEventListener("click",openCart);$("close-cart").addEventListener("click",closeCart);$("drawer-backdrop").addEventListener("click",closeCart);
 $("search").addEventListener("input",e=>{state.search=e.target.value.trim().toLocaleLowerCase("pt-BR");renderCatalog()});
 $("filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;state.filter=b.dataset.filter;$("filters").querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderCatalog()});
+$("category-filters").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;state.category=b.dataset.category;$("category-filters").querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderCatalog()});
+const sortLabels={"price-desc":"Maior preço ↓","price-asc":"Menor preço ↑",name:"Ordem original ↕"};
+$("sort-toggle").addEventListener("click",()=>{state.sort=state.sort==="price-desc"?"price-asc":state.sort==="price-asc"?"name":"price-desc";$("sort-toggle").textContent=sortLabels[state.sort];renderCatalog()});
 const orderDialog=$("order-dialog");
 const customerLogin=$("customer-login");
 const myOrdersDialog=$("my-orders-dialog");
