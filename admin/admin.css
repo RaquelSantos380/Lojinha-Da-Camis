@@ -60,3 +60,16 @@
 .inventory-actions .delete-action{background:#9d2630}
 .order-open{margin-left:auto;margin-right:12px;text-decoration:none;border:1px solid var(--line);background:#fff8f6;color:var(--red);border-radius:999px;padding:9px 13px;font:700 12px 'DM Sans';white-space:nowrap}
 @media(max-width:520px){.inventory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.inventory-thumb{height:112px}.inventory-info{padding:9px}.inventory-actions{gap:4px}.inventory-actions .primary-button{padding:7px 8px;font-size:9px}.order-open{font-size:10px;padding:8px 10px;margin-right:6px}.brand{font-size:15px}}
+
+.google-login-wrap{max-width:420px;margin:26px auto;padding:22px;background:#fff;border:1px solid var(--line);border-radius:16px;text-align:center}
+.google-login{width:100%;display:flex;align-items:center;justify-content:center;gap:10px}
+.login-hint{font-size:11px;color:var(--muted);margin:12px 0 0}
+.save-one-pet{width:100%;margin-top:5px;padding:8px;font-size:11px}
+.order-card{border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px;margin:10px 0}
+.order-card-head,.order-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.order-card-head strong{color:#9d2630;font-size:14px}
+.order-card-head span,.order-customer small{font-size:11px;color:var(--muted)}
+.order-customer{display:grid;gap:3px;margin:10px 0}
+.order-items{font-size:12px;line-height:1.7;color:var(--muted);padding:9px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.order-card-foot{margin-top:10px}
+.delivered-label{font-size:12px;color:#287345;font-weight:700}
