@@ -7,7 +7,7 @@
   <meta name="description" content="Lojinha da Camis — pets do Adopt Me.">
   <title>Lojinha da Camis ♡</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon-camis.svg">
-  <link rel="stylesheet" href="assets/css/style.css?v=7">
+  <link rel="stylesheet" href="assets/css/style.css?v=8">
 </head>
 <body>
   <header class="topbar">
@@ -25,13 +25,26 @@
         <div><span class="eyebrow">ESCOLHA O SEU FAVORITO</span><h2>Pets disponíveis <span>♡</span></h2></div>
         <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Pesquisar pet..."></label>
       </div>
-      <div class="filters" id="filters">
-        <button class="filter active" data-filter="todos">Todos</button>
-        <button class="filter" data-filter="normal">Normal</button>
-        <button class="filter" data-filter="neon">Neon</button>
-        <button class="filter" data-filter="mega">Mega Neon</button>
-        <button class="filter" data-filter="fly">Fly</button>
-        <button class="filter" data-filter="ride">Ride</button>
+      <div class="catalog-tools">
+        <div class="filters category-filters" id="category-filters" aria-label="Categorias">
+          <button class="filter active" data-category="all">Todas</button>
+          <button class="filter" data-category="pets">Pets</button>
+          <button class="filter" data-category="toys">Brinquedos</button>
+          <button class="filter" data-category="vehicles">Veículos</button>
+          <button class="filter" data-category="stickers">Figurinhas</button>
+          <button class="filter" data-category="other">Outros</button>
+        </div>
+        <div class="catalog-tools-bottom">
+          <div class="filters variation-filters" id="filters" aria-label="Variações">
+            <button class="filter active" data-filter="todos">Todas as variações</button>
+            <button class="filter" data-filter="normal">Normal</button>
+            <button class="filter" data-filter="neon">Neon</button>
+            <button class="filter" data-filter="mega">Mega Neon</button>
+            <button class="filter" data-filter="fly">Fly</button>
+            <button class="filter" data-filter="ride">Ride</button>
+          </div>
+          <button class="sort-toggle" id="sort-toggle" type="button">Maior preço ↓</button>
+        </div>
       </div>
       <div class="catalog-grid" id="catalog-grid">
         <div class="empty-state"><span>🎀</span><h3>O inventário está sendo preparado!</h3><p>Em breve os pets da Camis estarão aqui.</p></div>
@@ -50,7 +63,7 @@
   <dialog class="order-dialog" id="order-dialog"><form id="order-form"><div class="order-dialog-head"><span class="eyebrow">FINALIZAR PEDIDO</span><button type="button" class="icon-button" id="cancel-order" aria-label="Fechar">×</button></div><h2>Quase lá! ♡</h2><p>Informe seus dados para registrar o pedido e receber seu número.</p><label>Seu nome<input id="customer-name" required minlength="2" maxlength="80" placeholder="Como podemos te chamar?"></label><label>Seu nick do Roblox<input id="customer-roblox" required minlength="2" maxlength="40" placeholder="Seu usuário no Roblox"></label><button class="checkout-button" id="confirm-order" type="submit">Confirmar pedido e abrir WhatsApp ↗</button></form></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/js/app.js?v=10"></script>
+  <script src="assets/js/app.js?v=11"></script>
   <script src="assets/js/pet-requests.js?v=1"></script>
 </body>
 </html>
