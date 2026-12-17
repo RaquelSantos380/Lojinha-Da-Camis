@@ -1,5 +1,7 @@
 /* Lojinha da Camis — camada visual inicial.
    As reservas reais de 10 minutos serão conectadas ao Supabase após a criação do projeto. */
+const SUPABASE_URL = "https://vcmpxujybffopcomgyca.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ARyNaEdP81vu9nAEFVhX0A_lYHpKeK9"; // chave pública do projeto
 const WHATSAPP_NUMBER = "556191403333"; // número informado pela Camis: +55 61 9140-3333
 const DEMO_PETS = []; // catálogo será carregado do Supabase
 const state = { cart: [], filter: "todos", search: "" };
