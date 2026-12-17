@@ -12,7 +12,7 @@ async function loadCatalog(){
  const grid=$("catalog-grid"); grid.innerHTML='<div class="empty-state"><span>♡</span><h3>Carregando inventário...</h3></div>';
  const {data,error}=await db.rpc("camis_list_available_pets");
  if(error){grid.innerHTML='<div class="empty-state"><span>♡</span><h3>Não foi possível carregar os pets.</h3><p>Tente atualizar a página em instantes.</p></div>';console.error(error);return}
- state.pets=(data||[]).map(p=>({...p,emoji:"🐾",tags:[String(p.variation||"Normal").toLowerCase().includes("mega")?"mega":String(p.variation||"Normal").toLowerCase().includes("neon")?"neon":"normal",String(p.variation||"").toLowerCase().includes("fly")?"fly":"",String(p.variation||"").toLowerCase().includes("ride")?"ride":""]}));
+ state.pets=(data||[]).map(p=>({...p,emoji:"🐾",tags:(p.category||"pets")==="pets"?[String(p.variation||"Normal").toLowerCase().includes("mega")?"mega":String(p.variation||"Normal").toLowerCase().includes("neon")?"neon":"normal",String(p.variation||"").toLowerCase().includes("fly")?"fly":"",String(p.variation||"").toLowerCase().includes("ride")?"ride":""]:[]}));
  renderCatalog();
 }
 function renderCatalog(){
