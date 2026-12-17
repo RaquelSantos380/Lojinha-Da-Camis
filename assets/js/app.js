@@ -3,6 +3,7 @@ const SUPABASE_URL = "https://vcmpxujybffopcomgyca.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ARyNaEdP81vu9nAEFVhX0A_lYHpKeK9";
 const WHATSAPP_NUMBER = "556191403333";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+window.camisSupabase = db;
 const state = { cart: [], pets: [], filter: "todos", category: "all", sort: "price-desc", search: "", reservationTokens: [] };
 const $ = id => document.getElementById(id);
 const money = n => Number(n || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
