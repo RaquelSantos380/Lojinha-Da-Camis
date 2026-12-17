@@ -65,6 +65,7 @@ async function loadCustomerOrders(){
 db.auth.onAuthStateChange(()=>{setTimeout(updateCustomerButton,0)});updateCustomerButton();
 $("checkout").addEventListener("click",async()=>{if(!state.cart.length)return;const {data:{user}}=await db.auth.getUser();if(!user){toast("Entre com sua conta Google para fazer o pedido.");await startGoogleLogin();return}orderDialog.showModal()});
 $("cancel-order").addEventListener("click",()=>orderDialog.close());
+$("copy-pix-key").addEventListener("click",async()=>{const key="camisvendasadoptme@gmail.com";try{await navigator.clipboard.writeText(key);toast("Chave Pix copiada! ♡")}catch(_){const field=document.createElement("textarea");field.value=key;document.body.appendChild(field);field.select();const copied=document.execCommand("copy");field.remove();toast(copied?"Chave Pix copiada! ♡":"Copie a chave Pix exibida na tela.")}});
 $("order-form").addEventListener("submit",async e=>{
  e.preventDefault();if(!state.cart.length)return;
  const button=$("confirm-order");button.disabled=true;button.textContent="Criando pedido...";
@@ -79,7 +80,8 @@ $("order-form").addEventListener("submit",async e=>{
   if(orderError)throw orderError;
   const lines=state.cart.map(p=>"• "+p.name+" ("+p.variation+") — "+money(p.price)).join("\n");
   const total=money(state.cart.reduce((s,p)=>s+Number(p.price||0),0));
-  const msg="Olá, Camis! Fiz o pedido #"+order.order_code+" pela sua lojinha.\n\n"+lines+"\nTotal: "+total+"\nNome: "+customerName+"\nNick Roblox: "+robloxName;
+  const pixKey="camisvendasadoptme@gmail.com";
+  const msg="Olá, Camis! Fiz o pedido #"+order.order_code+" pela sua lojinha.\n\n"+lines+"\nTotal: "+total+"\n\nPAGAMENTO VIA PIX\nChave: "+pixKey+"\nApós pagar, envio o comprovante por aqui.\n\nNome: "+customerName+"\nNick Roblox: "+robloxName;
   if(waWindow)waWindow.location.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg);
   else toast("Pedido #"+order.order_code+" criado! Abra o WhatsApp da Camis: "+WHATSAPP_NUMBER);
   state.cart=[];renderCart();orderDialog.close();$("order-form").reset();toast("Pedido #"+order.order_code+" registrado! ♡");setTimeout(loadCatalog,1000);
