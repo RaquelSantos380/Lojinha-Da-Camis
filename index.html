@@ -12,7 +12,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#" aria-label="Lojinha da Camis">♡ <span>Lojinha da Camis</span></a>
-    <a class="order-open" href="#catalogo">Encomendar pet ♡</a>
+    <button class="order-open" id="request-pet-open" type="button">Encomendar pet ♡</button>
     <button class="account-open" id="customer-account" type="button">Entrar / Meus pedidos</button>
     <button class="cart-open" id="open-cart" type="button" aria-label="Abrir carrinho">
       <span>Meu carrinho</span><span class="cart-count" id="cart-count">0</span>
@@ -46,10 +46,11 @@
     <div id="cart-items" class="cart-items"><div class="cart-empty">Seu carrinho está vazio ♡</div></div>
     <div class="cart-bottom"><div class="total-line"><span>Total</span><strong id="cart-total">R$ 0,00</strong></div><button class="checkout-button" id="checkout" type="button" disabled>Finalizar no WhatsApp ↗</button><p class="checkout-help">A reserva será confirmada antes de abrir o WhatsApp.</p></div>
   </aside>
-  <dialog class="order-dialog" id="my-orders-dialog"><div class="my-orders-wrap"><div class="order-dialog-head"><span class="eyebrow">ÁREA DO CLIENTE</span><button type="button" class="icon-button" id="close-my-orders" aria-label="Fechar">×</button></div><h2>Meus pedidos ♡</h2><p>Acompanhe aqui as atualizações feitas pela Camis.</p><div id="customer-orders-list">Carregando...</div></div></dialog>
+  <dialog class="order-dialog" id="my-orders-dialog"><div class="my-orders-wrap"><div class="order-dialog-head"><span class="eyebrow">ÁREA DO CLIENTE</span><button type="button" class="icon-button" id="close-my-orders" aria-label="Fechar">×</button></div><h2>Meus pedidos ♡</h2><p>Acompanhe aqui as atualizações feitas pela Camis.</p><div id="customer-orders-list">Carregando...</div><div id="customer-pet-requests-list"></div></div></dialog>
   <dialog class="order-dialog" id="order-dialog"><form id="order-form"><div class="order-dialog-head"><span class="eyebrow">FINALIZAR PEDIDO</span><button type="button" class="icon-button" id="cancel-order" aria-label="Fechar">×</button></div><h2>Quase lá! ♡</h2><p>Informe seus dados para registrar o pedido e receber seu número.</p><label>Seu nome<input id="customer-name" required minlength="2" maxlength="80" placeholder="Como podemos te chamar?"></label><label>Seu nick do Roblox<input id="customer-roblox" required minlength="2" maxlength="40" placeholder="Seu usuário no Roblox"></label><button class="checkout-button" id="confirm-order" type="submit">Confirmar pedido e abrir WhatsApp ↗</button></form></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/js/app.js?v=9"></script>
+  <script src="assets/js/app.js?v=10"></script>
+  <script src="assets/js/pet-requests.js?v=1"></script>
 </body>
 </html>
