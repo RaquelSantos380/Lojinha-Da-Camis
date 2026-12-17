@@ -66,3 +66,12 @@
 #customer-pet-requests-list{margin-top:16px}
 
 .request-preview[hidden],.request-customer-image[hidden]{display:none!important}
+
+/* Categorias e ordenação do catálogo, seguindo a estrutura da vitrine Raky. */
+.catalog-tools{margin:20px 0 14px}
+.category-filters{margin:0 0 10px}
+.catalog-tools-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.variation-filters{margin:0}
+.sort-toggle{border:1px solid var(--line);background:#fff;color:var(--red);border-radius:999px;padding:9px 15px;font:700 11px 'DM Sans';cursor:pointer;white-space:nowrap}
+.sort-toggle:hover{background:var(--red-soft)}
+@media(max-width:620px){.catalog-tools-bottom{align-items:flex-start;flex-direction:column}.sort-toggle{align-self:flex-end}.category-filters,.variation-filters{gap:6px}.filter{padding:8px 12px}}
