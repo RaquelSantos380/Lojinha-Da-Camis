@@ -4,12 +4,12 @@
  const $=id=>document.getElementById(id);
  const money=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
  const labels={pending:"Aguardando avaliação",countered:"Contraproposta enviada · aguardando cliente",accepted:"Proposta aceita pela Camis",declined:"Proposta recusada",counter_accepted:"Cliente aceitou a contraproposta",counter_rejected:"Cliente recusou a contraproposta",completed:"Encomenda concluída",cancelled:"Encomenda cancelada"};
- let initialized=false,adminUser=null,loading=false;
+ let initializedPanel=null,adminUser=null,loading=false;
  const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
  function init(){
   const panel=$("pet-requests-admin"),orders=$("pedidos");
-  if(!panel||initialized)return;
-  initialized=true;
+  if(!panel||panel===initializedPanel)return;
+  initializedPanel=panel;
   panel.innerHTML='<div class="panel-heading"><div><h2>Encomendas personalizadas ♡</h2><p>Propostas de pets que não estão no estoque.</p></div><button class="primary-button" id="refresh-pet-requests">Atualizar</button></div><div class="request-admin-note" id="request-admin-status">Carregando encomendas...</div><div id="request-admin-list"></div>';
   $("refresh-pet-requests").onclick=()=>load(false);
   if(orders){
