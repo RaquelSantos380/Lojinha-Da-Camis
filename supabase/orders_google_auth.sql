@@ -95,7 +95,9 @@ notify pgrst,'reload schema';
 
 -- LOGIN GOOGLE:
 -- Ative Google em Supabase > Authentication > Providers e configure Client ID/Secret.
--- Depois que a Camis entrar uma primeira vez, autorize o e-mail Google dela:
--- insert into public.camis_admins(user_id)
--- select id from auth.users where lower(email)=lower('EMAIL_GOOGLE_DA_CAMIS')
--- on conflict(user_id) do nothing;
+-- Depois que a Camis entrar uma primeira vez com Google, execute este bloco
+-- para autorizar somente a conta dela:
+insert into public.camis_admins(user_id)
+select id from auth.users
+where lower(email)=lower('Camisvendasadoptme@gmail.com')
+on conflict(user_id) do nothing;
