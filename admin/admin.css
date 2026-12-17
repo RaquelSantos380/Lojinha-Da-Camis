@@ -23,3 +23,6 @@
 .batch-box+.batch-box{margin-top:14px}
 .batch-card>img{background:#fae9e7}
 @media(max-width:600px){.batch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Prévia de cadastro: manter o pet inteiro e fundo branco */
+.batch-card>img{object-fit:contain;background:#fff;padding:7px}
