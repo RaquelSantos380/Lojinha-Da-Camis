@@ -1,0 +1,1 @@
+document.querySelectorAll(".admin-tab").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".admin-tab").forEach(x=>x.classList.toggle("active",x===button));document.querySelectorAll(".admin-panel").forEach(x=>x.classList.toggle("active",x.id===button.dataset.tab));}));
