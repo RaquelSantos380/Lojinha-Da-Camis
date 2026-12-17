@@ -11,10 +11,10 @@ function $(id){return document.getElementById(id)}
 async function renderAdmin(){
  const {data:{user}}=await db.auth.getUser();if(!user){loginView();return}
  const {data:isAdmin,error:adminError}=await db.rpc("is_camis_admin");if(adminError||!isAdmin){await db.auth.signOut();loginView();notice("Esta conta não tem permissão de administradora.",true);return}
- root.innerHTML=`<div class="admin-title"><span class="eyebrow">ÁREA DA VENDEDORA</span><h1>Painel da Camis ♡</h1><p>Gerencie os pets e acompanhe as reservas da sua lojinha.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin:20px 0"><button class="primary-button" id="logout">Sair da conta</button></div><nav class="admin-tabs"><button class="admin-tab active" data-tab="pets">Meus pets</button><button class="admin-tab" data-tab="reservas">Reservas</button></nav><section class="admin-panel active" id="pets"><div class="panel-heading"><div><h2>Inventário de pets</h2><p>Adicione e edite os pets disponíveis na loja.</p></div></div><form id="pet-form" class="pet-form-preview"><input type="hidden" id="pet-id"><label>Nome do pet<input id="pet-name" required placeholder="Ex.: Frost Fury"></label><div class="form-row"><label>Variação<select id="pet-variation"><option>Normal</option><option>Neon</option><option>Mega Neon</option><option>Fly</option><option>Ride</option><option>Fly Ride</option></select></label><label>Preço (R$)<input id="pet-price" type="number" min="0" step="0.01" required placeholder="0,00"></label></div><label>Foto do pet<input id="pet-image" type="file" accept="image/jpeg,image/png,image/webp"></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary-button" type="submit">Salvar pet</button><button class="primary-button" type="button" id="cancel-edit" style="background:#927b7b">Limpar</button></div></form><div id="pet-list" style="display:grid;gap:10px;margin-top:22px"></div></section><section class="admin-panel" id="reservas"><div class="panel-heading"><div><h2>Reservas ativas</h2><p>Reservas expiram automaticamente após 10 minutos.</p></div><button class="primary-button" id="refresh-reservations">Atualizar</button></div><div id="reservation-list"></div></section><footer class="footer">Feito com carinho ♡ <strong>Lojinha da Camis</strong></footer>`;
+ root.innerHTML=`<div class="admin-title"><span class="eyebrow">ÁREA DA VENDEDORA</span><h1>Painel da Camis ♡</h1><p>Gerencie os pets e acompanhe as reservas da sua lojinha.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin:20px 0"><button class="primary-button" id="logout">Sair da conta</button></div><nav class="admin-tabs"><button class="admin-tab active" data-tab="pets">Meus pets</button><button class="admin-tab" data-tab="reservas">Reservas</button></nav><section class="admin-panel active" id="pets"><div class="panel-heading"><div><h2>Inventário de pets</h2><p>Adicione e edite os pets disponíveis na loja.</p></div></div><form id="pet-form" class="pet-form-preview"><input type="hidden" id="pet-id"><label>Nome do pet<input id="pet-name" required placeholder="Ex.: Frost Fury"></label><div class="form-row"><label>Variação<select id="pet-variation"><option>Normal</option><option>Neon</option><option>Mega Neon</option><option>Fly</option><option>Ride</option><option>Fly Ride</option></select></label><label>Preço (R$)<input id="pet-price" type="number" min="0" step="0.01" required placeholder="0,00"></label></div><label>Foto do pet<input id="pet-image" type="file" accept="image/jpeg,image/png,image/webp"></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary-button" type="submit">Salvar pet</button><button class="primary-button" type="button" id="cancel-edit" style="background:#927b7b">Limpar</button></div></form><details class="batch-box" open><summary><b>✂️ Cadastro em lote</b><small>Envie uma imagem com vários pets para separar automaticamente em 12 recortes.</small></summary><div class="batch-content"><label class="batch-upload">Imagem com os pets<input id="batch-image" type="file" accept="image/jpeg,image/png,image/webp"></label><p class="batch-help">A imagem será dividida em 3 colunas × 4 linhas. Confira os recortes e preencha nome e preço.</p><div id="batch-grid" class="batch-grid"><div class="batch-empty">Escolha uma imagem para começar ♡</div></div><div class="batch-actions"><span id="batch-status">Nenhum pet preparado.</span><button class="primary-button" id="save-batch" type="button" disabled>Salvar pets preenchidos</button></div></div></details><div id="pet-list" style="display:grid;gap:10px;margin-top:22px"></div></section><section class="admin-panel" id="reservas"><div class="panel-heading"><div><h2>Reservas ativas</h2><p>Reservas expiram automaticamente após 10 minutos.</p></div><button class="primary-button" id="refresh-reservations">Atualizar</button></div><div id="reservation-list"></div></section><footer class="footer">Feito com carinho ♡ <strong>Lojinha da Camis</strong></footer>`;
  document.querySelectorAll(".admin-tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".admin-tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".admin-panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));if(b.dataset.tab==="reservas")loadReservations()}));
  $("logout").onclick=async()=>{await db.auth.signOut();loginView()};
- $("pet-form").onsubmit=savePet;$("cancel-edit").onclick=clearForm;$("refresh-reservations").onclick=loadReservations;
+ $("pet-form").onsubmit=savePet;$("cancel-edit").onclick=clearForm;$("refresh-reservations").onclick=loadReservations;$("batch-image").addEventListener("change",prepareBatch);$("save-batch").addEventListener("click",saveBatch);
  await loadPets();await loadReservations();
 }
 function clearForm(){$("pet-form").reset();$("pet-id").value=""}
@@ -28,6 +28,55 @@ async function savePet(e){
   if(result.error)throw result.error;notice("Pet salvo com sucesso! ♡");clearForm();await loadPets();
  }catch(err){notice(err.message||"Erro ao salvar pet.",true)}finally{btn.disabled=false}
 }
+
+let batchItems=[];
+async function prepareBatch(e){
+ const file=e.target.files?.[0];if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){notice("Escolha uma imagem JPG, PNG ou WEBP.",true);return}
+ $("batch-grid").innerHTML='<div class="batch-empty">Preparando os 12 recortes...</div>';
+ try{
+  const img=new Image(),url=URL.createObjectURL(file);
+  await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
+  const cw=img.naturalWidth/3,ch=img.naturalHeight/4;batchItems=[];
+  for(let i=0;i<12;i++){
+   const col=i%3,row=Math.floor(i/3),side=Math.min(cw,ch),canvas=document.createElement("canvas");
+   canvas.width=420;canvas.height=420;
+   canvas.getContext("2d").drawImage(img,col*cw+(cw-side)/2,row*ch+(ch-side)/2,side,side,0,0,420,420);
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",.9));
+   batchItems.push({blob,preview:canvas.toDataURL("image/webp",.8),name:"",variation:"Normal",price:""});
+  }
+  URL.revokeObjectURL(url);renderBatch();
+ }catch(err){console.error(err);notice("Não foi possível separar essa imagem. Tente outra.",true)}
+}
+function renderBatch(){
+ $("batch-grid").innerHTML=batchItems.map((p,i)=>'<article class="batch-card"><img src="'+p.preview+'" alt="Recorte '+(i+1)+'"><div class="batch-fields"><strong>Pet '+String(i+1).padStart(2,"0")+'</strong><label>Nome<input data-bi="'+i+'" data-field="name" placeholder="Nome do pet"></label><div class="batch-two"><label>Variação<select data-bi="'+i+'" data-field="variation">'+["Normal","Neon","Mega Neon","Fly","Ride","Fly Ride"].map(v=>'<option>'+v+'</option>').join("")+'</select></label><label>Preço (R$)<input data-bi="'+i+'" data-field="price" type="number" min="0" step="0.01" placeholder="0,00"></label></div></div></article>').join("");
+ $("batch-grid").querySelectorAll("[data-bi]").forEach(el=>el.addEventListener("input",()=>{batchItems[Number(el.dataset.bi)][el.dataset.field]=el.value;updateBatchStatus()}));
+ updateBatchStatus();
+}
+function updateBatchStatus(){
+ const n=batchItems.filter(p=>p.name.trim()!==""&&p.price!==""&&Number(p.price)>=0).length;
+ $("batch-status").textContent=n+" de 12 pets preenchidos.";
+ $("save-batch").disabled=n===0;
+}
+async function saveBatch(){
+ const ready=batchItems.map((p,i)=>({...p,index:i})).filter(p=>p.name.trim()&&p.price!==""&&Number(p.price)>=0);if(!ready.length)return;
+ const btn=$("save-batch");btn.disabled=true;let saved=0,failed=[];
+ for(const p of ready){
+  btn.textContent="Salvando "+(saved+failed.length+1)+"/"+ready.length+"...";
+  try{
+   const file=new File([p.blob],"pet-"+(p.index+1)+".webp",{type:"image/webp"}),path=crypto.randomUUID()+".webp";
+   const up=await db.storage.from("camis-pet-images").upload(path,file,{upsert:false,contentType:"image/webp"});if(up.error)throw up.error;
+   const ins=await db.from("camis_pets").insert({name:p.name.trim(),variation:p.variation,price:Number(p.price),image_path:path});if(ins.error)throw ins.error;
+   saved++;
+  }catch(err){failed.push("Recorte "+(p.index+1)+": "+(err.message||"erro"))}
+ }
+ btn.textContent="Salvar pets preenchidos";btn.disabled=false;
+ if(saved){notice(saved+" pet(s) cadastrado(s) com sucesso! ♡");await loadPets()}
+ if(failed.length)notice(failed.join(" | "),true);
+ if(saved===ready.length){batchItems=[];$("batch-image").value="";$("batch-grid").innerHTML='<div class="batch-empty">Lote cadastrado! Escolha outra imagem para adicionar mais pets ♡</div>';$("batch-status").textContent="Lote concluído."}
+ updateBatchStatus();
+}
+
 async function loadPets(){
  const box=$("pet-list");if(!box)return;box.innerHTML="Carregando...";
  const {data,error}=await db.from("camis_pets").select("*").order("created_at",{ascending:false});if(error){box.textContent="Não foi possível carregar o inventário.";return}
