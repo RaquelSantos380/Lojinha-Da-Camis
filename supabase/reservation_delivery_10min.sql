@@ -41,7 +41,7 @@ grant execute on function public.camis_expire_reservations() to anon, authentica
 -- A vitrine limpa reservas vencidas antes de montar a lista.
 create or replace function public.camis_list_available_pets()
 returns table (
-  id uuid, name text, variation text, price numeric, image_path text
+  id uuid, name text, variation text, price numeric, image_path text, category text
 )
 language plpgsql
 security definer
@@ -50,7 +50,7 @@ as $$
 begin
   perform public.camis_expire_reservations();
   return query
-    select p.id, p.name, p.variation, p.price, p.image_path
+    select p.id, p.name, p.variation, p.price, p.image_path, p.category
       from public.camis_pets p
      where p.available = true
        and not exists (
