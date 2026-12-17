@@ -142,6 +142,8 @@ async function loadPets(){
 }
 async function loadOrders(history=false){
  const box=$(history?"history-list":"orders-list");if(!box)return;box.innerHTML='<div class="admin-empty">Carregando pedidos...</div>';
+ const {error:expiryError}=await db.rpc("camis_expire_reservations");
+ if(expiryError){box.innerHTML='<div class="admin-empty">Execute a atualização de reservas no Supabase para ativar o prazo de 10 minutos.</div>';notice(expiryError.message,true);return}
  let query=db.from("camis_orders").select("*,camis_order_items(*)").order("created_at",{ascending:false});
  query=history?query.eq("status","delivered"):query.eq("status","received");
  const {data,error}=await query;
