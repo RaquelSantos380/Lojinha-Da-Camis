@@ -14,3 +14,8 @@
 .pet-price{font-size:20px;line-height:1.2;margin:7px 0}
 .add-button{font-size:13px;line-height:1.35;white-space:normal;min-height:40px}
 @media(max-width:760px){.pet-photo{height:auto;aspect-ratio:1/1}.pet-info{padding:12px}.pet-name{font-size:14px}.pet-meta{font-size:11px}.pet-price{font-size:18px}}
+
+/* Vitrine: mostrar o pet completo, centralizado em fundo branco */
+.pet-photo{height:auto;aspect-ratio:1/1;background:#fff;padding:7px;display:grid;place-items:center}
+.pet-photo img{width:100%;height:100%;object-fit:contain;object-position:center;background:#fff}
+@media(max-width:760px){.pet-photo{height:auto;aspect-ratio:1/1;padding:6px}.pet-photo img{object-fit:contain}}
