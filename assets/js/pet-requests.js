@@ -28,7 +28,7 @@
   if(!user || user.email?.toLowerCase()==="camisvendasadoptme@gmail.com"){
    if(user){await db.auth.signOut({scope:"local"});user=null;}
    $("request-feedback").textContent="Escolha sua conta Google de cliente para registrar a encomenda.";
-   const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname,queryParams:{prompt:"select_account"}}});
+   const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://raquelsantos380.github.io/Lojinha-Da-Camis/",queryParams:{prompt:"select_account"}}});
    if(error)$("request-feedback").textContent="Não foi possível abrir o Google: "+error.message;
    return;
   }
