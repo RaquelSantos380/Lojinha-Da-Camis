@@ -19,7 +19,7 @@ async function renderAdmin(){
   window.initCamisPetRequests?.();
  $("logout").onclick=async()=>{await db.auth.signOut();loginView()};
  $("pet-form").onsubmit=savePet;$("cancel-edit").onclick=clearForm;$("refresh-orders").onclick=()=>loadOrders(false);$("refresh-history").onclick=()=>loadOrders(true);$("batch-image")?.addEventListener("change",prepareBatch);$("save-batch")?.addEventListener("click",saveBatch);$("multi-files")?.addEventListener("change",prepareMulti);$("save-multi")?.addEventListener("click",saveMulti);
- $("#multi-category")?.addEventListener("change",()=>{const p=presetFor($("#multi-category").value);multiItems.forEach(item=>{item.variation=p.variation;item.price=p.price});renderMulti()});
+ $("multi-category")?.addEventListener("change",()=>{const p=presetFor($("multi-category").value);multiItems.forEach(item=>{item.variation=p.variation;item.price=p.price});renderMulti()});
  $("batch-category")?.addEventListener("change",()=>{const p=presetFor($("batch-category").value);batchItems.forEach(item=>{item.variation=p.variation;item.price=p.price});renderBatch()});
  await loadPets();
 }
@@ -43,7 +43,7 @@ function attachBatchTools(box,items,render){const old=box.previousElementSibling
 let multiItems=[];
 function prepareMulti(e){
  const files=Array.from(e.target.files||[]);
- multiItems=files.filter(f=>["image/jpeg","image/png","image/webp"].includes(f.type)).map(file=>({file,preview:URL.createObjectURL(file),name:"",variation:presetFor($("#multi-category").value).variation,price:presetFor($("#multi-category").value).price}));
+ multiItems=files.filter(f=>["image/jpeg","image/png","image/webp"].includes(f.type)).map(file=>({file,preview:URL.createObjectURL(file),name:"",variation:presetFor($("multi-category").value).variation,price:presetFor($("multi-category").value).price}));
  renderMulti();
  if(files.length!==multiItems.length)notice("Alguns arquivos foram ignorados. Use JPG, PNG ou WEBP.",true);
 }
@@ -64,7 +64,7 @@ async function insertMultiPet(p){
  if(p.file.size>5*1024*1024)throw new Error("A foto deve ter no máximo 5 MB.");
  const ext=p.file.type==="image/png"?"png":p.file.type==="image/webp"?"webp":"jpg",path=crypto.randomUUID()+"."+ext;
  const up=await db.storage.from("camis-pet-images").upload(path,p.file,{upsert:false,contentType:p.file.type});if(up.error)throw up.error;
- const ins=await db.from("camis_pets").insert({name:p.name.trim(),variation:p.variation,category:$("#multi-category").value,price:Number(p.price),image_path:path});if(ins.error)throw ins.error;
+ const ins=await db.from("camis_pets").insert({name:p.name.trim(),variation:p.variation,category:$("multi-category").value,price:Number(p.price),image_path:path});if(ins.error)throw ins.error;
 }
 async function saveOneMulti(index,button){
  const p=multiItems[index];if(!p||!p.name.trim()||p.price===""||Number(p.price)<0){notice("Preencha nome e preço deste pet antes de salvar.",true);return}
