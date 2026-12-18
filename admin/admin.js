@@ -94,7 +94,7 @@ async function prepareBatch(e){
  gridBox.innerHTML='<div class="batch-empty">Localizando a grade dos pets e preparando os recortes...</div>';
  status.textContent="Preparando "+files.length+" captura(s)...";btn.disabled=true;batchItems=[];
  // Região exclusiva da grade de pets na captura de referência (ignora mochila, filtros e restante da tela).
- const crop={x:0.408,y:0.476,width:0.259,height:0.289};
+ const crop={x:0.413,y:0.49,width:0.263,height:0.27};
  const columns=4,rows=3;
  try{
   for(let photoIndex=0;photoIndex<files.length;photoIndex++){
