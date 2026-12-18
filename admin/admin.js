@@ -70,13 +70,13 @@ async function insertMultiPet(p){
  const ins=await db.from("camis_pets").insert({name:p.name.trim(),variation:p.variation,category:$("multi-category").value,price:Number(p.price),quantity:Number(p.quantity??1),image_path:path});if(ins.error)throw ins.error;
 }
 async function saveOneMulti(index,button){
- const p=multiItems[index];if(!p||!p.name.trim()||p.price===""||Number(p.price)<0){notice("Preencha nome e preço deste pet antes de salvar.",true);return}
+ const p=multiItems[index];if(!p||!p.name.trim()||p.price===""||Number(p.price)<0||!Number.isInteger(Number(p.quantity))||Number(p.quantity)<0){notice("Preencha nome, preço e uma quantidade inteira válida para este pet.",true);return}
  button.disabled=true;button.textContent="Salvando...";
  try{await insertMultiPet(p);multiItems.splice(index,1);notice("Pet salvo separadamente! ♡");await loadPets();renderMulti()}
  catch(err){notice(err.message||"Não foi possível salvar este pet.",true);button.disabled=false;button.textContent="Salvar este pet"}
 }
 async function saveMulti(){
- const ready=multiItems.map((p,i)=>({...p,index:i})).filter(p=>p.name.trim()&&p.price!==""&&Number(p.price)>=0);
+ const ready=multiItems.map((p,i)=>({...p,index:i})).filter(p=>p.name.trim()&&p.price!==""&&Number(p.price)>=0&&Number.isInteger(Number(p.quantity))&&Number(p.quantity)>=0);
  if(!ready.length)return;
  const btn=$("save-multi");btn.disabled=true;let saved=0,failed=[],savedIndexes=[];
  for(const p of ready){
