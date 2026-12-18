@@ -97,3 +97,39 @@
 .request-admin-note{font-size:12px;color:#896f70;margin:10px 0}
 .request-complete{margin-top:10px}
 @media(max-width:600px){.request-admin-actions{display:grid;grid-template-columns:1fr}.request-admin-actions button{width:100%}}
+
+/* Ajustes mobile do login e histórico compacto */
+.google-login-wrap{display:grid;grid-template-columns:1fr;gap:9px;text-align:left;max-width:460px;padding:22px}
+.google-login-wrap label{display:block;margin:0;font-size:12px;font-weight:700;color:#80585a}
+.google-login-wrap input{display:block;width:100%;min-width:0;box-sizing:border-box;height:44px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;font:14px 'DM Sans';margin:0}
+.google-login-wrap .primary-button{width:100%;min-height:44px;margin-top:5px}
+.google-login-wrap .login-hint{text-align:center;margin:4px 0 0}
+.admin-tab-history{font-size:11px;padding:9px 11px;opacity:.82}
+#historico.admin-panel{padding:14px}
+.history-heading{margin-bottom:10px;align-items:center}
+.history-heading h2{font-size:19px}
+.history-heading p{font-size:11px}
+#historico .history-group{margin:10px 0 16px}
+#historico .history-group h3{font-size:13px;margin:0 0 7px;color:#8e2630}
+#historico .order-card{padding:9px 11px;margin:6px 0;border-radius:11px}
+#historico .order-card-head strong{font-size:12px}
+#historico .order-card-head span,#historico .order-customer small{font-size:10px}
+#historico .order-customer{margin:6px 0}
+#historico .order-customer b{font-size:11px}
+#historico .order-items{font-size:10px;line-height:1.45;padding:6px 0}
+#historico .order-card-foot{margin-top:6px}
+#historico .order-card-foot>strong{font-size:12px}
+#historico .delivered-label{font-size:10px}
+.history-delete{width:29px;height:29px;border:1px solid #efd2d2;border-radius:50%;background:#fff5f4;color:#a91622;font-size:21px;line-height:1;cursor:pointer}
+.history-delete:disabled{opacity:.5}
+@media(max-width:600px){
+ .admin-page{padding:22px 12px}
+ .admin-title h1{font-size:27px;line-height:1.2}
+ .google-login-wrap{margin:18px auto;padding:17px 15px;gap:8px}
+ .google-login-wrap input{height:46px;font-size:14px}
+ .admin-tabs{gap:3px;margin:20px 0 13px;overflow-x:auto;white-space:nowrap}
+ .admin-tab{padding:10px 9px;font-size:11px;flex:0 0 auto}
+ .admin-tab-history{font-size:10px;padding:8px 8px}
+ #historico.admin-panel{padding:10px}
+ #historico .order-card-head{align-items:flex-start}
+}
