@@ -88,33 +88,49 @@ async function saveMulti(){
 
 let batchItems=[];
 async function prepareBatch(e){
- const file=e.target.files?.[0];if(!file)return;
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)){notice("Escolha uma imagem JPG, PNG ou WEBP.",true);return}
- $("batch-grid").innerHTML='<div class="batch-empty">Preparando os 12 recortes...</div>';
+ const files=Array.from(e.target.files||[]).filter(file=>["image/jpeg","image/png","image/webp"].includes(file.type));
+ if(!files.length){notice("Escolha uma ou mais capturas JPG, PNG ou WEBP.",true);return}
+ const gridBox=$("batch-grid"),status=$("batch-status"),btn=$("save-batch");
+ gridBox.innerHTML='<div class="batch-empty">Localizando a grade dos pets e preparando os recortes...</div>';
+ status.textContent="Preparando "+files.length+" captura(s)...";btn.disabled=true;batchItems=[];
+ // Região exclusiva da grade de pets na captura de referência (ignora mochila, filtros e restante da tela).
+ const crop={x:0.408,y:0.476,width:0.259,height:0.289};
+ const columns=4,rows=3;
  try{
-  const img=new Image(),url=URL.createObjectURL(file);
-  await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
-  const cw=img.naturalWidth/3,ch=img.naturalHeight/4;batchItems=[];
-  for(let i=0;i<12;i++){
-   const col=i%3,row=Math.floor(i/3),canvas=document.createElement("canvas");
-   // Recorta somente a célula original: mantém o fundo, as cores e a proporção exatamente como vieram.
-   canvas.width=Math.max(1,Math.round(cw));canvas.height=Math.max(1,Math.round(ch));
-   const ctx=canvas.getContext("2d");
-   ctx.drawImage(img,col*cw,row*ch,cw,ch,0,0,canvas.width,canvas.height);
-   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
-   batchItems.push({blob,preview:canvas.toDataURL("image/png"),name:"",variation:presetFor($("#batch-category").value).variation,price:presetFor($("#batch-category").value).price});
+  for(let photoIndex=0;photoIndex<files.length;photoIndex++){
+   const bitmap=await createImageBitmap(files[photoIndex]);
+   const sx=Math.round(crop.x*bitmap.width),sy=Math.round(crop.y*bitmap.height);
+   const sw=Math.round(crop.width*bitmap.width),sh=Math.round(crop.height*bitmap.height);
+   const tileW=sw/columns,tileH=sh/rows;
+   for(let row=0;row<rows;row++)for(let col=0;col<columns;col++){
+    const canvas=document.createElement("canvas");
+    canvas.width=300;canvas.height=300;
+    const ctx=canvas.getContext("2d");
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+    ctx.drawImage(bitmap,sx+col*tileW,sy+row*tileH,tileW,tileH,0,0,300,300);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+    if(!blob)throw new Error("Não foi possível gerar um dos recortes.");
+    batchItems.push({blob,preview:canvas.toDataURL("image/png"),name:"",variation:presetFor($("#batch-category").value).variation,price:presetFor($("#batch-category").value).price,source:photoIndex+1,cell:row*columns+col+1});
+   }
+   bitmap.close?.();
   }
-  URL.revokeObjectURL(url);renderBatch();
- }catch(err){console.error(err);notice("Não foi possível separar essa imagem. Tente outra.",true)}
+  renderBatch();
+  status.textContent=batchItems.length+" pets encontrados · "+files.length+" captura(s), 12 recortes por captura.";
+ }catch(err){
+  console.error(err);batchItems=[];gridBox.innerHTML='<div class="batch-empty">Não foi possível recortar. Use uma captura completa da mochila, sem zoom ou corte.</div>';
+  status.textContent="Falha ao preparar as imagens.";notice(err.message||"Não foi possível separar os pets.",true);
+ }finally{btn.disabled=!batchItems.length}
 }
 function renderBatch(){
- $("batch-grid").innerHTML=batchItems.map((p,i)=>'<article class="batch-card"><img src="'+p.preview+'" alt="Recorte '+(i+1)+'"><div class="batch-fields"><strong>Pet '+String(i+1).padStart(2,"0")+'</strong><label>Nome<input data-bi="'+i+'" data-field="name" placeholder="Nome do pet"></label><div class="batch-two"><label>Variação<input data-bi="'+i+'" data-field="variation" type="text" placeholder="Ex.: N, R, FR, MFR"></label><label>Preço (R$)<input data-bi="'+i+'" data-field="price" type="number" min="0" step="0.01" placeholder="0,00"></label></div></div></article>').join("");
- $("batch-grid").querySelectorAll("[data-bi]").forEach(el=>el.addEventListener("input",()=>{batchItems[Number(el.dataset.bi)][el.dataset.field]=el.value;updateBatchStatus()}));
- attachBatchTools($("batch-grid"),batchItems,renderBatch);updateBatchStatus();
+ const box=$("batch-grid");
+ if(!batchItems.length){box.innerHTML='<div class="batch-empty">Escolha uma ou mais capturas da mochila.</div>';updateBatchStatus();return}
+ box.innerHTML=batchItems.map((p,i)=>'<article class="batch-card"><img src="'+p.preview+'" alt="Pet recortado '+(i+1)+'"><div class="batch-fields"><strong>Pet '+String(i+1).padStart(2,"0")+'</strong><label>Nome<input data-bi="'+i+'" data-field="name" placeholder="Nome do pet"></label><div class="batch-two"><label>Variação<input data-bi="'+i+'" data-field="variation" type="text" placeholder="Ex.: N, R, FR, MFR"></label><label>Preço (R$)<input data-bi="'+i+'" data-field="price" type="number" min="0" step="0.01" placeholder="0,00"></label></div></div></article>').join("");
+ box.querySelectorAll("[data-bi]").forEach(el=>el.addEventListener("input",()=>{batchItems[Number(el.dataset.bi)][el.dataset.field]=el.value;updateBatchStatus()}));
+ attachBatchTools(box,batchItems,renderBatch);updateBatchStatus();
 }
 function updateBatchStatus(){
  const n=batchItems.filter(p=>p.name.trim()!==""&&p.price!==""&&Number(p.price)>=0).length;
- $("batch-status").textContent=n+" de 12 pets preenchidos.";
+ $("batch-status").textContent=batchItems.length?n+" de "+batchItems.length+" pets preenchidos. Total detectado: "+batchItems.length+".":"Nenhum pet preparado.";
  $("save-batch").disabled=n===0;
 }
 async function saveBatch(){
@@ -127,15 +143,14 @@ async function saveBatch(){
    const up=await db.storage.from("camis-pet-images").upload(path,file,{upsert:false,contentType:"image/png"});if(up.error)throw up.error;
    const ins=await db.from("camis_pets").insert({name:p.name.trim(),variation:p.variation,category:$("#batch-category").value,price:Number(p.price),image_path:path});if(ins.error)throw ins.error;
    saved++;
-  }catch(err){failed.push("Recorte "+(p.index+1)+": "+(err.message||"erro"))}
+  }catch(err){failed.push("Pet "+(p.index+1)+": "+(err.message||"erro"))}
  }
  btn.textContent="Salvar pets preenchidos";btn.disabled=false;
- if(saved){notice(saved+" pet(s) cadastrado(s) com sucesso! ♡");await loadPets()}
+ if(saved){notice(saved+" pet(s) cadastrado(s) com sucesso! ♡");await loadPets();const savedSet=new Set(ready.filter(p=>!failed.some(f=>f.startsWith("Pet "+(p.index+1)+":"))).map(p=>p.index));batchItems=batchItems.filter((p,i)=>!savedSet.has(i));renderBatch()}
  if(failed.length)notice(failed.join(" | "),true);
- if(saved===ready.length){batchItems=[];$("batch-image").value="";$("batch-grid").innerHTML='<div class="batch-empty">Lote cadastrado! Escolha outra imagem para adicionar mais pets ♡</div>';$("batch-status").textContent="Lote concluído."}
+ if(!batchItems.length){$("batch-image").value="";$("batch-grid").innerHTML='<div class="batch-empty">Lote concluído! Escolha outra captura para adicionar mais pets ♡</div>';$("batch-status").textContent="Lote concluído."}
  updateBatchStatus();
 }
-
 async function loadPets(){
  const box=$("pet-list");if(!box)return;box.innerHTML="Carregando...";
  const {data,error}=await db.from("camis_pets").select("*").order("created_at",{ascending:false});if(error){box.textContent="Não foi possível carregar o inventário.";return}
