@@ -24,7 +24,7 @@ function renderCatalog(){
  else pets.sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
  if(!pets.length){grid.innerHTML='<div class="empty-state"><span>♡</span><h3>Nenhum item encontrado.</h3><p>Experimente outra categoria ou pesquisa.</p></div>';return}
  const categoryNames={pets:"Pet",toys:"Brinquedo",vehicles:"Veículo",stickers:"Figurinha",other:"Outro"};
- grid.innerHTML=pets.map(p=>'<article class="pet-card"><div class="pet-photo">'+(p.image_path?'<img src="'+imageUrl(p.image_path)+'" alt="'+escapeHtml(p.name)+'" loading="lazy">':"🐾")+'</div><div class="pet-info"><div class="pet-name">'+escapeHtml(p.name)+'</div><div class="pet-meta">'+escapeHtml(categoryNames[p.category||"pets"]||"Pet")+' · '+escapeHtml(p.variation||"Normal")+'</div><div class="pet-price">'+money(p.price)+'</div><button class="add-button" data-add="'+p.id+'">Adicionar ao carrinho ♡</button></div></article>').join("");
+ grid.innerHTML=pets.map(p=>'<article class="pet-card"><div class="pet-photo">'+(p.image_path?'<img src="'+imageUrl(p.image_path)+'" alt="'+escapeHtml(p.name)+'" loading="lazy">':"🐾")+'</div><div class="pet-info"><div class="pet-name">'+escapeHtml(p.name)+'</div><div class="pet-meta">'+escapeHtml(categoryNames[p.category||"pets"]||"Pet")+' · '+escapeHtml(p.variation||"Normal")+' · '+Number(p.quantity??1)+' disponível(is)</div><div class="pet-price">'+money(p.price)+'</div><button class="add-button" data-add="'+p.id+'">Adicionar ao carrinho ♡</button></div></article>').join("");
  grid.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>addToCart(b.dataset.add)));
 }
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
