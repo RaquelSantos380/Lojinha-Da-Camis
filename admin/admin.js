@@ -87,39 +87,55 @@ async function saveMulti(){
 }
 
 let batchItems=[];
+function loadBatchImage(file){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  const timer=setTimeout(()=>{URL.revokeObjectURL(url);reject(new Error("A imagem demorou demais para abrir. Tente uma captura menor."))},12000);
+  img.onload=()=>{clearTimeout(timer);URL.revokeObjectURL(url);resolve(img)};
+  img.onerror=()=>{clearTimeout(timer);URL.revokeObjectURL(url);reject(new Error("Não foi possível abrir a imagem selecionada."))};
+  img.src=url;
+ });
+}
+function canvasBlob(canvas){
+ return new Promise((resolve,reject)=>{
+  if(!canvas.toBlob){try{const data=canvas.toDataURL("image/png"),parts=data.split(","),raw=atob(parts[1]),arr=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i);resolve(new Blob([arr],{type:"image/png"}))}catch(e){reject(e)}return}
+  const timer=setTimeout(()=>reject(new Error("O navegador demorou para preparar as imagens. Tente uma captura menor.")),10000);
+  canvas.toBlob(blob=>{clearTimeout(timer);blob?resolve(blob):reject(new Error("O navegador não conseguiu gerar um recorte."))},"image/png");
+ });
+}
 async function prepareBatch(e){
  const files=Array.from(e.target.files||[]).filter(file=>["image/jpeg","image/png","image/webp"].includes(file.type));
- if(!files.length){notice("Escolha uma ou mais capturas JPG, PNG ou WEBP.",true);return}
  const gridBox=$("batch-grid"),status=$("batch-status"),btn=$("save-batch");
- gridBox.innerHTML='<div class="batch-empty">Localizando a grade dos pets e preparando os recortes...</div>';
- status.textContent="Preparando "+files.length+" captura(s)...";btn.disabled=true;batchItems=[];
- // Região exclusiva da grade de pets na captura de referência (ignora mochila, filtros e restante da tela).
- const crop={x:0.413,y:0.49,width:0.263,height:0.27};
- const columns=4,rows=3;
+ if(!files.length){notice("Escolha uma ou mais capturas JPG, PNG ou WEBP.",true);return}
+ batchItems=[];btn.disabled=true;btn.textContent="Preparando...";
+ gridBox.innerHTML="";status.textContent="Abrindo captura 1 de "+files.length+"...";
+ const crop={x:0.413,y:0.49,width:0.263,height:0.27},columns=4,rows=3;
  try{
   for(let photoIndex=0;photoIndex<files.length;photoIndex++){
-   const bitmap=await createImageBitmap(files[photoIndex]);
-   const sx=Math.round(crop.x*bitmap.width),sy=Math.round(crop.y*bitmap.height);
-   const sw=Math.round(crop.width*bitmap.width),sh=Math.round(crop.height*bitmap.height);
-   const tileW=sw/columns,tileH=sh/rows;
+   status.textContent="Abrindo captura "+(photoIndex+1)+" de "+files.length+"...";
+   const img=await loadBatchImage(files[photoIndex]);
+   if(!img.naturalWidth||!img.naturalHeight)throw new Error("A captura está vazia ou inválida.");
+   const sx=Math.round(crop.x*img.naturalWidth),sy=Math.round(crop.y*img.naturalHeight);
+   const sw=Math.round(crop.width*img.naturalWidth),sh=Math.round(crop.height*img.naturalHeight);
    for(let row=0;row<rows;row++)for(let col=0;col<columns;col++){
-    const canvas=document.createElement("canvas");
-    canvas.width=300;canvas.height=300;
-    const ctx=canvas.getContext("2d");
-    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
-    ctx.drawImage(bitmap,sx+col*tileW,sy+row*tileH,tileW,tileH,0,0,300,300);
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
-    if(!blob)throw new Error("Não foi possível gerar um dos recortes.");
-    batchItems.push({blob,preview:canvas.toDataURL("image/png"),name:"",variation:presetFor($("#batch-category").value).variation,price:presetFor($("#batch-category").value).price,source:photoIndex+1,cell:row*columns+col+1});
+    const canvas=document.createElement("canvas");canvas.width=220;canvas.height=220;
+    const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Seu navegador não liberou o recorte de imagem.");
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="medium";
+    ctx.drawImage(img,sx+col*sw/columns,sy+row*sh/rows,sw/columns,sh/rows,0,0,220,220);
+    const blob=await canvasBlob(canvas),preview=canvas.toDataURL("image/jpeg",0.82);
+    const preset=presetFor($("#batch-category").value);
+    batchItems.push({blob,preview,name:"",variation:preset.variation,price:preset.price,source:photoIndex+1,cell:row*columns+col+1});
+    status.textContent="Recortando pet "+batchItems.length+" de "+(files.length*12)+"...";
    }
-   bitmap.close?.();
   }
   renderBatch();
-  status.textContent=batchItems.length+" pets encontrados · "+files.length+" captura(s), 12 recortes por captura.";
+  status.textContent=batchItems.length+" espaços prontos · "+files.length+" captura(s).";
  }catch(err){
-  console.error(err);batchItems=[];gridBox.innerHTML='<div class="batch-empty">Não foi possível recortar. Use uma captura completa da mochila, sem zoom ou corte.</div>';
+  console.error(err);batchItems=[];gridBox.innerHTML='<div class="batch-empty">Não foi possível preparar os recortes.</div>';
   status.textContent="Falha ao preparar as imagens.";notice(err.message||"Não foi possível separar os pets.",true);
- }finally{btn.disabled=!batchItems.length}
+ }finally{
+  btn.textContent="Salvar pets preenchidos";btn.disabled=!batchItems.length;
+ }
 }
 function renderBatch(){
  const box=$("batch-grid");
