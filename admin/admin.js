@@ -53,7 +53,7 @@ function prepareMulti(e){
 function renderMulti(){
  const box=$("multi-grid");
  if(!multiItems.length){box.innerHTML='<div class="batch-empty">Selecione várias fotos para começar ♡</div>';$("multi-status").textContent="Nenhuma foto selecionada.";$("save-multi").disabled=true;return}
- box.innerHTML=multiItems.map((p,i)=>'<article class="batch-card"><img src="'+p.preview+'" alt="Foto do pet '+(i+1)+'"><div class="batch-fields"><strong>Pet '+String(i+1).padStart(2,"0")+'</strong><label>Nome<input data-mi="'+i+'" data-field="name" placeholder="Nome do pet"></label><div class="batch-two"><label>Variação<input data-mi="'+i+'" data-field="variation" type="text" placeholder="Ex.: N, R, FR, MFR"></label><label>Preço (R$)<input data-mi="'+i+'" data-field="price" type="number" min="0" step="0.01" placeholder="0,00"></label></div><button type="button" class="primary-button save-one-pet" data-save-mi="'+i+'">Salvar este pet</button></div></article>').join("");
+ box.innerHTML=multiItems.map((p,i)=>'<article class="batch-card"><img src="'+p.preview+'" alt="Foto do pet '+(i+1)+'"><div class="batch-fields"><strong>Pet '+String(i+1).padStart(2,"0")+'</strong><label>Nome<input data-mi="'+i+'" data-field="name" placeholder="Nome do pet"></label><div class="batch-two"><label>Variação<input data-mi="'+i+'" data-field="variation" type="text" placeholder="Ex.: N, R, FR, MFR"></label><label>Preço (R$)<input data-mi="'+i+'" data-field="price" type="number" min="0" step="0.01" placeholder="0,00"></label></div><label>Quantidade no estoque<input data-mi="'+i+'" data-field="quantity" type="number" min="0" step="1" value="'+(p.quantity??1)+'"></label><button type="button" class="primary-button save-one-pet" data-save-mi="'+i+'">Salvar este pet</button></div></article>').join("");
  box.querySelectorAll("[data-mi]").forEach(el=>el.addEventListener("input",()=>{multiItems[Number(el.dataset.mi)][el.dataset.field]=el.value;updateMultiStatus()}));
  box.querySelectorAll("[data-save-mi]").forEach(btn=>btn.addEventListener("click",()=>saveOneMulti(Number(btn.dataset.saveMi),btn)));
  attachBatchTools(box,multiItems,renderMulti);updateMultiStatus();
@@ -143,7 +143,7 @@ async function prepareBatch(e){
 function renderBatch(){
  const box=$("batch-grid");
  if(!batchItems.length){box.innerHTML='<div class="batch-empty">Escolha uma ou mais capturas da mochila.</div>';updateBatchStatus();return}
- box.innerHTML=batchItems.map((p,i)=>'<article class="batch-card"><img src="'+p.preview+'" alt="Pet recortado '+(i+1)+'"><div class="batch-fields"><strong>Pet '+String(i+1).padStart(2,"0")+'</strong><label>Nome<input data-bi="'+i+'" data-field="name" placeholder="Nome do pet"></label><div class="batch-two"><label>Variação<input data-bi="'+i+'" data-field="variation" type="text" placeholder="Ex.: N, R, FR, MFR"></label><label>Preço (R$)<input data-bi="'+i+'" data-field="price" type="number" min="0" step="0.01" placeholder="0,00"></label></div></div></article>').join("");
+ box.innerHTML=batchItems.map((p,i)=>'<article class="batch-card"><img src="'+p.preview+'" alt="Pet recortado '+(i+1)+'"><div class="batch-fields"><strong>Pet '+String(i+1).padStart(2,"0")+'</strong><label>Nome<input data-bi="'+i+'" data-field="name" placeholder="Nome do pet"></label><div class="batch-two"><label>Variação<input data-bi="'+i+'" data-field="variation" type="text" placeholder="Ex.: N, R, FR, MFR"></label><label>Preço (R$)<input data-bi="'+i+'" data-field="price" type="number" min="0" step="0.01" placeholder="0,00"></label></div><label>Quantidade no estoque<input data-bi="'+i+'" data-field="quantity" type="number" min="0" step="1" value="'+(p.quantity??1)+'"></label></div></article>').join("");
  box.querySelectorAll("[data-bi]").forEach(el=>el.addEventListener("input",()=>{batchItems[Number(el.dataset.bi)][el.dataset.field]=el.value;updateBatchStatus()}));
  attachBatchTools(box,batchItems,renderBatch);updateBatchStatus();
 }
@@ -153,7 +153,7 @@ function updateBatchStatus(){
  $("save-batch").disabled=n===0;
 }
 async function saveBatch(){
- const ready=batchItems.map((p,i)=>({...p,index:i})).filter(p=>p.name.trim()&&p.price!==""&&Number(p.price)>=0);if(!ready.length)return;
+ const ready=batchItems.map((p,i)=>({...p,index:i})).filter(p=>p.name.trim()&&p.price!==""&&Number(p.price)>=0&&Number.isInteger(Number(p.quantity))&&Number(p.quantity)>=0);if(!ready.length)return;
  const btn=$("save-batch");btn.disabled=true;let saved=0,failed=[];
  for(const p of ready){
   btn.textContent="Salvando "+(saved+failed.length+1)+"/"+ready.length+"...";
