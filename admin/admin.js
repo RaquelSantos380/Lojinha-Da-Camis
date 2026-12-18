@@ -112,7 +112,7 @@ async function prepareBatch(e){
  if(!files.length){notice("Escolha uma ou mais capturas JPG, PNG ou WEBP.",true);return}
  batchItems=[];btn.disabled=true;btn.textContent="Preparando...";
  gridBox.innerHTML="";status.textContent="Abrindo captura 1 de "+files.length+"...";
- const crop={x:0.412,y:0.252,width:0.270,height:0.145},columns=4,rows=3;
+ const crop={x:0.420,y:0.520,width:0.260,height:0.276},columns=4,rows=3;
  try{
   for(let photoIndex=0;photoIndex<files.length;photoIndex++){
    status.textContent="Abrindo captura "+(photoIndex+1)+" de "+files.length+"...";
