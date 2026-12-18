@@ -20,7 +20,7 @@ async function renderAdmin(){
  $("logout").onclick=async()=>{await db.auth.signOut();loginView()};
  $("pet-form").onsubmit=savePet;$("cancel-edit").onclick=clearForm;$("refresh-orders").onclick=()=>loadOrders(false);$("refresh-history").onclick=()=>loadOrders(true);$("batch-image")?.addEventListener("change",prepareBatch);$("save-batch")?.addEventListener("click",saveBatch);$("multi-files")?.addEventListener("change",prepareMulti);$("save-multi")?.addEventListener("click",saveMulti);
  $("#multi-category")?.addEventListener("change",()=>{const p=presetFor($("#multi-category").value);multiItems.forEach(item=>{item.variation=p.variation;item.price=p.price});renderMulti()});
- $("#batch-category")?.addEventListener("change",()=>{const p=presetFor($("#batch-category").value);batchItems.forEach(item=>{item.variation=p.variation;item.price=p.price});renderBatch()});
+ $("batch-category")?.addEventListener("change",()=>{const p=presetFor($("batch-category").value);batchItems.forEach(item=>{item.variation=p.variation;item.price=p.price});renderBatch()});
  await loadPets();
 }
 function clearForm(){$("pet-form").reset();$("pet-id").value="";$("pet-form").style.display="none"}
@@ -123,7 +123,7 @@ async function prepareBatch(e){
     ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="medium";
     ctx.drawImage(img,sx+col*sw/columns,sy+row*sh/rows,sw/columns,sh/rows,0,0,220,220);
     const blob=await canvasBlob(canvas),preview=canvas.toDataURL("image/jpeg",0.82);
-    const preset=presetFor($("#batch-category").value);
+    const preset=presetFor($("batch-category").value);
     batchItems.push({blob,preview,name:"",variation:preset.variation,price:preset.price,source:photoIndex+1,cell:row*columns+col+1});
     status.textContent="Recortando pet "+batchItems.length+" de "+(files.length*12)+"...";
    }
@@ -157,7 +157,7 @@ async function saveBatch(){
   try{
    const file=new File([p.blob],"pet-"+(p.index+1)+".png",{type:"image/png"}),path=crypto.randomUUID()+".png";
    const up=await db.storage.from("camis-pet-images").upload(path,file,{upsert:false,contentType:"image/png"});if(up.error)throw up.error;
-   const ins=await db.from("camis_pets").insert({name:p.name.trim(),variation:p.variation,category:$("#batch-category").value,price:Number(p.price),image_path:path});if(ins.error)throw ins.error;
+   const ins=await db.from("camis_pets").insert({name:p.name.trim(),variation:p.variation,category:$("batch-category").value,price:Number(p.price),image_path:path});if(ins.error)throw ins.error;
    saved++;
   }catch(err){failed.push("Pet "+(p.index+1)+": "+(err.message||"erro"))}
  }
