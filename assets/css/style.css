@@ -92,3 +92,10 @@
 .pix-payment-box .pix-key{display:block;padding:11px 12px;border-radius:10px;background:#fff;color:#8e2932;font-size:15px;overflow-wrap:anywhere;user-select:all}
 .pix-payment-box .pix-copy-button{justify-self:start;border:0;border-radius:999px;background:#8e2932;color:white;padding:10px 15px;font:700 12px "DM Sans";cursor:pointer}
 .pix-payment-box small{color:#766966;line-height:1.5}
+
+/* Carrinho: quantidade no padrão da Raky Pets */
+.cart-quantity{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:8px}
+.cart-quantity button{width:30px;height:30px;border:1px solid #d8e6d9;border-radius:50%;background:#f5faf5;color:#315c3b;font-size:18px;line-height:1;cursor:pointer}
+.cart-quantity button:disabled{opacity:.4;cursor:not-allowed}
+.cart-quantity b{min-width:25px;text-align:center}
+.cart-quantity small{font-weight:700;color:#315c3b}
